@@ -1055,7 +1055,7 @@ function buildCrowd(){
   crowdI={fans,set(){fans.forEach((f,i)=>{M4.makeTranslation(f.x,f.y??f.base,f.z).multiply(M4b.makeTranslation(0,.28,0));B.setMatrixAt(i,M4);Bo.setMatrixAt(i,M4);M4.makeTranslation(f.x,(f.y??f.base)+.66,f.z);Hd.setMatrixAt(i,M4);Ho.setMatrixAt(i,M4);});for(const m of[B,Hd,Bo,Ho])m.instanceMatrix.needsUpdate=true;}};
   const M4b=new THREE.Matrix4();crowdI.set();
   for(const f of fans)crowdMeshes.push({userData:f});
-  const benchM=toon(0x5a3a22);box(6,.45,.45,benchM,crowdG,V(-3.5,.23,-8.2));box(6,.45,.45,benchM,crowdG,V(4.5,.23,-8.2));
+  const benchM=toon(0x5a3a22);box(7.4,.45,.45,benchM,LOC.gym.g,V(-4.2,.23,-8.2));box(6,.45,.45,benchM,LOC.gym.g,V(4.5,.23,-8.2));
   const c=document.createElement('canvas');c.width=512;c.height=256;boardCtx=c.getContext('2d');boardTex=new THREE.CanvasTexture(c);
   const sb=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.2),basic(0xffffff,boardTex));sb.position.set(-3.2,6.6,-8.9);crowdG.add(sb);drawBoard();
 }
