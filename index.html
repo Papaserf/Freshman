@@ -3047,8 +3047,13 @@ function slideFns(att){return{
 async function takeCharge(att,o={}){ensureBox();hideAll();if(!o.practice)setScore(S.score[0],S.score[1],false);lay(o.lay||[]);
   put(att,-4.8,-1,-PI/2,'ready');put(theo,-9.4,-.6,PI/2,'stance');face(theo,att.g.position,true);face(att,theo.g.position,true);hold(ball,att,'dribble');
   shot(V(-6.9,1.5,4.4),V(-7.1,1.05,-.8),{fov:46});await wait(400);if(o.line)await say(att,o.line);
+  const n=o.practice?0:(S.box.chg||0),seen=!o.practice&&S.box.chgOn&&S.box.chgOn[att.key];
+  if(seen&&roll(.55)){walkNow(att,-7.5,-.6,{speed:5,dribble:true});await until(()=>!att.move);att.pose='ready';await cap('HE SAW IT COMING. JUMP STOP, PULL-UP.',1300);const mk=roll(.55);await shootBall(ball,att,mk?'make':'front');if(mk)them(2);theo.pose='idle';return false;}
   walkNow(att,-8.7,-.6,{speed:5.4,dribble:true});await wait(200);
-  await teach('charge');const ok=await qPass0({label:'PLANT YOUR FEET'});await until(()=>!att.move);sfx('thud');hold(ball,att);
+  if(n>=1&&!o.practice)await cap(n>=2?'Third time. The ref is staring at your feet.':'Second time tonight. The ref is watching your feet.',1200);
+  await teach('charge');let ok=await qPass0({label:'PLANT YOUR FEET',wm:o.practice?1:Math.max(.42,.72-.14*n),sp:o.practice?1:1.2});await until(()=>!att.move);sfx('thud');hold(ball,att);
+  if(!o.practice){S.box.chg=n+1;(S.box.chgOn||(S.box.chgOn={}))[att.key]=1;
+    if(ok&&!roll(Math.max(.25,.78-.2*n-(lateClock()?.1:0)))){theo.pose='fallen';await cap('NO CALL. HE FINISHES OVER YOU.',1300);await shootBall(ball,att,'make');them(2);fx({nerves:4});theo.pose='idle';return false;}}
   if(ok){theo.pose='fallen';await cap(o.practice?'CHARGE.':'OFFENSIVE FOUL. OUR BALL.',1300);if(!o.practice){cheer(1.2);S.box.stops++;fx({respect:1,nerves:-3});}theo.pose='idle';return true;}
   theo.pose='fallen';await cap('BLOCKING FOUL.',1000);if(!o.practice){await shootBall(ball,att,'make');them(2);if(roll(.7)){them(1);await cap('AND ONE. HE HITS THE FREE THROW.',1300);}fx({nerves:5});}theo.pose='idle';return false;}
 /* the guarding close-up happens on the left wing. Anyone laid on the left wing or left elbow would be
@@ -5291,7 +5296,7 @@ async function clutch(o){ensureBox();skInit();await teach('clutch');
       if(scouted){await cap(`SCOUTING: ${star.name} goes ${pref.toUpperCase()}. Every time.`,1400);}
       if(pos%3===2)await helpD({driver:star,from:'lw',man:O[1],manSpot:'lc',lay:[[T.wing,'rw'],[O[3],'rw','g'],[T.big,'rb'],[O[2],'rb','g',.6]],blocker:T.big,manPct:.42,
         helpGood:[T.big,'ROTATION!'],helpBurn:[O[1],'Thanks.'],stayGood:[T.wing,'GET THAT OUT!'],stayBurn:[star,'Too easy.'],stealGood:[T.wing,'HANDS!'],stealBurn:[star,'Guessed wrong.']});
-      else if(has('charge')&&roll(.3)){await takeCharge(star,{lay:[[T.wing,'lw'],[O[1],'lw','g'],[T.big,'rb'],[O[2],'rb','g',.6]],line:pos<3?o.trash||null:null});}
+      else if(has('charge')&&!(S.box.chg>0)&&roll(.12)){await takeCharge(star,{lay:[[T.wing,'lw'],[O[1],'lw','g'],[T.big,'rb'],[O[2],'rb','g',.6]],line:pos<3?o.trash||null:null});}
       else{const ok=await isoStop(star,{beats,fixed:true,label:'THEIR BEST',line:pos<3?o.trash||'You again?':null,lay:[[T.wing,'lw'],[O[1],'lw','g'],[T.big,'rb'],[O[2],'rb','g',.6]],noScore:true});
         if(!ok){const three=roll(.25);them(three?3:2);}}
     }
