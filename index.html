@@ -1877,8 +1877,9 @@ function crowdTo(v,tc=.3){try{if(crowdGain&&AC)crowdGain.gain.setTargetAtTime(v,
 function slowArm(b,c){SLOW.ours=onUs(c);const f=()=>{if(b.follow||!b.fly)return;tickers.delete(f);SLOW.armed=null;SLOW.on=true;timeScale=.3;document.body.classList.add('slowmo');crowdTo(.012,.12);};SLOW.armed=f;tickers.add(f);}
 function slowEnd(made){if(SLOW.armed){tickers.delete(SLOW.armed);SLOW.armed=null;}if(!SLOW.on)return;SLOW.on=false;timeScale=1;document.body.classList.remove('slowmo');crowdTo(gameOn?.09:0,.4);
   if(made===undefined)return;if(made===SLOW.ours){cheer(2);crowdTo(.17,.1);setTimeout(()=>{if(gameOn)crowdTo(.09,1.2);},2600);rumble(.8,.95,380);}else groan();}
-{const _sb=shootBall;shootBall=async function(b,c,res,o={}){if(!bigShot(c,isThree(c.g.position)?3:2))return _sb(b,c,res,o);slowArm(b,c);try{return await _sb(b,c,res,o);}finally{slowEnd(res==='block'?false:undefined);}};}
-{const _ly=layup;layup=async function(b,c,make=true,o={}){if(!bigShot(c,2))return _ly(b,c,make,o);slowArm(b,c);try{return await _ly(b,c,make,o);}finally{slowEnd();}};}
+{const _sb=shootBall;shootBall=async function(b,c,res,o={}){if(!bigShot(c,isThree(c.g.position)?3:2)||(!onUs(c)&&res!=='make'))return _sb(b,c,res,o); // you already won the stop: no slow-mo on a shot you know is missing
+  slowArm(b,c);try{return await _sb(b,c,res,o);}finally{slowEnd(res==='block'?false:undefined);}};}
+{const _ly=layup;layup=async function(b,c,make=true,o={}){if(!bigShot(c,2)||(!onUs(c)&&!make))return _ly(b,c,make,o);slowArm(b,c);try{return await _ly(b,c,make,o);}finally{slowEnd();}};}
 {const _cu=clearUI;clearUI=function(){slowEnd();const t=$('#runTag');if(t)t.className='';document.body.classList.remove('phoneup');return _cu();};}
 
 /* sounds carry the feel: net, rumble, and the slow-mo payoff */
