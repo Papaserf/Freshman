@@ -6748,11 +6748,7 @@ async function D2(){ // film room
   put(hollis,-6.2,-7.4,0,'cross');put(theo,-6.4,-4.4,PI);face(hollis,theo.g.position,true);face(theo,hollis.g.position,true);
   shot(V(-2,1.7,-2),V(-6.4,1.3,-5.4),{fov:40});await fade(false,700);
   await cap('Thursday. Film. Hollis has rented a projector. He has named the projector.',2600);
-  cu(hollis,{d:1.3,fov:28});await say(hollis,'Cedar\'s #4. Three clips. He has a tell. Everybody has a tell. Mine is that I say "statistically" before I\'m about to be wrong.',3200);
-  const r=await filmRoom('cedar',star,'CEDAR #4');
-  S.log.film=r.ok?'cracked Cedar #4’s tell in the film room':'missed Cedar #4’s tell in the film room';
-  hideAll();put(hollis,-6.2,-7.4,0,'cross');put(theo,-6.4,-4.4,PI);face(hollis,theo.g.position,true);
-  cu(hollis,{d:1.3,fov:28});await say(hollis,r.ok?`${r.dir.toUpperCase()}. Every time he hesitates. You\'ll know it Friday before he does.`:`${r.dir.toUpperCase()}. He goes ${r.dir} after the hesitation. Watch it again tonight. I\'ve emailed it to you. Twice.`,2800);
+  cu(hollis,{d:1.3,fov:28});await say(hollis,'Cedar\'s #4. He doesn\'t have a tell. Good players stopped having tells around 2009. So we don\'t guess. We stay in front of him and make him decide.',3200);
   // Isaia's progress depends on how you taught him
   const st=S.f.isaia_style||'patient',ic=S.chem.isaia||0;
   cu(EX.isaia,{d:1.3,fov:28,h:.12});put(EX.isaia,-8.4,-3.6,PI*.8);face(EX.isaia,theo.g.position,true);
@@ -6976,11 +6972,10 @@ async function F2(){ // the hotel
 async function F3(){ // semifinal vs Lakeport
   setLoc('gym');hideAll();cine(true);gameMode(true,'Lakeport');gymAway('Lakeport');suitUp();teamNames(true);if(!S.f.stroud_gone)suit(EX.stroud,7);suit(EX.isaia,50);
   await fade(false,500);
-  const r=await filmRoom('lakeport',EX.o1,'LAKEPORT #4');S.log.film5=r.ok?'cracked Lakeport #4’s tell':'missed Lakeport #4’s tell';
-  hideAll();newBox();const O=[EX.o1,EX.o2,EX.o3,EX.o4,EX.o5];setScore(48,49);setClock('Q4  2:00');shot(V(-2,5.5,9),V(-9,0,0),{fov:46});
+    hideAll();newBox();const O=[EX.o1,EX.o2,EX.o3,EX.o4,EX.o5];setScore(48,49);setClock('Q4  2:00');shot(V(-2,5.5,9),V(-9,0,0),{fov:46});
   await cap('Holiday Classic semifinal. Lakeport. Their gym. Same gym as freshman year. Same rims. Theo remembers every one.',3000);
   const ic=S.chem.isaia||0;const T={big:ic>=4?EX.isaia:lou,shooter:S.f.stroud_gone?kai:EX.stroud,wing:MAL(),post:ic>=4?lou:EX.isaia,lobber:S.f.stroud_gone?null:EX.stroud};
-  const won=await clutch({team:T,opp:O,us:48,them:49,secs:120,oppKey:'lakeport',tell:r.dir,trash:'Welcome back to Lakeport, Reyes.'});
+  const won=await clutch({team:T,opp:O,us:48,them:49,secs:120,oppKey:'lakeport',trash:'Welcome back to Lakeport, Reyes.'});
   result(won);S.f.semi5=won?'W':'L';S.log.semi5=won?'won the Holiday Classic semifinal':'lost the Holiday Classic semifinal';
   camWide();await cap(won?'WIN · HOLIDAY CLASSIC SEMIFINAL':'LOSS · HOLIDAY CLASSIC SEMIFINAL',2000);
   gameMode(false);setScore(0,0,false);await fade(true,700);
@@ -7138,12 +7133,11 @@ async function G4(){ // Room 207
 async function G5(){ // Hale
   setLoc('gym');hideAll();cine(true);gameMode(true,'Hale');gymAway(null);suitUp();teamNames(true);if(!S.f.stroud_gone)suit(EX.stroud,7);suit(EX.isaia,50);
   await fade(false,500);
-  const r=await filmRoom('hale',EX.o1,'HALE #4');S.log.film6=r.ok?'cracked Hale #4’s tell':'missed Hale #4’s tell';
-  hideAll();newBox();const O=[EX.o1,EX.o2,EX.o3,EX.o4,EX.o5];setScore(55,55);setClock('Q4  2:00');shot(V(-2,5.5,9),V(-9,0,0),{fov:46});
+    hideAll();newBox();const O=[EX.o1,EX.o2,EX.o3,EX.o4,EX.o5];setScore(55,55);setClock('Q4  2:00');shot(V(-2,5.5,9),V(-9,0,0),{fov:46});
   await cap(`Friday, January 15. Hale. Home. Sold out. In the third row, behind the bench: Gary Lindqvist, in a black quarter-zip with a neon logo.${S.f.paper6==='publish'?' The Diaries came out this morning. He has a copy. It is folded very small.':''}`,3400);
   const ic=S.chem.isaia||0,wing=S.f.malik_apex?EX.x1:MAL();
   const T={big:ic>=4?EX.isaia:lou,shooter:S.f.stroud_gone?kai:EX.stroud,wing,post:ic>=4?lou:EX.isaia,lobber:S.f.stroud_gone?null:EX.stroud};
-  const won=await clutch({team:T,opp:O,us:55,them:55,secs:130,oppKey:'hale',tell:r.dir,trash:'Nice shoes, Reyes. Who paid for them?'});
+  const won=await clutch({team:T,opp:O,us:55,them:55,secs:130,oppKey:'hale',trash:'Nice shoes, Reyes. Who paid for them?'});
   result(won);S.f.hale6=won?'W':'L';S.log.hale6=won?'beat Hale at home':'lost to Hale at home';
   camWide();await cap(won?'WIN · vs. HALE':'LOSS · vs. HALE',2000);if(won)cheer(2);
   gameMode(false);setScore(0,0,false);await fade(true,700);
@@ -7417,7 +7411,7 @@ async function I4(){ // film + the locker room
   const gone=!!S.f.malik_apex,M=MAL();if(gone)suit(M,23,false,'Apex');
   await fade(false,500);
   await montage([{fx:'SECTIONAL',t:'Quarterfinal. A 20-point win. Lou takes charge number forty-four and writes it down on the bench during a timeout.',do:()=>{setScore(68,48);setClock('FINAL');}},{fx:'SEMIFINAL',t:'Semifinal. Westbury. A grind. Isaia blocks the last shot so hard it lands in the band.',do:()=>{setScore(51,49);setClock('FINAL');}}]);
-  const r=await filmRoom('apex',gone?M:EX.o1,gone?'APEX #23 · MALIK GRANT':'APEX #4');S.log.film8=r.ok?(gone?'cracked Malik’s tell':'cracked Apex #4’s tell'):'missed the tell';S.f.tell8=r.dir;
+  
   gameMode(false);setScore(0,0,false);
   for(const c of chars)unsuit(c);setLoc('locker');hideAll();
   const tm=[lou,EX.isaia,kai,EX.x1,EX.x2,EX.x3];if(!gone)tm.push(M);if(!S.f.stroud_gone)tm.push(EX.stroud);
@@ -7442,7 +7436,7 @@ async function I5(){ // sectional final vs Apex
     await say(M,'<i>(at the jump circle, grinning, eyes wet)</i> I read the back. All of it. Twice. Out loud. My mom did the voice. …Let\'s go, captain.',3000);}
   const ic=S.chem.isaia||0,wing=gone?EX.x1:M;
   const T={big:ic>=4?EX.isaia:lou,shooter:S.f.stroud_gone?kai:EX.stroud,wing,post:ic>=4?lou:EX.isaia,lobber:S.f.stroud_gone?null:EX.stroud};
-  const won=await clutch({team:T,opp:O,us:58,them:60,secs:150,oppKey:'apex',tell:S.f.tell8,trash:gone?'<i>(Malik, grinning)</i> I know this play. I know ALL your plays.':(fell?'Coach Whitlow says hi. He says sorry, too.':'Coach Vance says you\'re small.')});
+  const won=await clutch({team:T,opp:O,us:58,them:60,secs:150,oppKey:'apex',trash:gone?'<i>(Malik, grinning)</i> I know this play. I know ALL your plays.':(fell?'Coach Whitlow says hi. He says sorry, too.':'Coach Vance says you\'re small.')});
   result(won);S.f.sect8=won?'W':'L';S.log.sect8=won?'won the sectional championship':'lost the sectional final to Apex';
   camWide();await cap(won?'SECTIONAL CHAMPIONS · HALSTON HEIGHTS':'FINAL · APEX ACADEMY',2600);if(won)cheer(3);
   gameMode(false);setScore(0,0,false);await fade(true,800);
