@@ -2020,8 +2020,27 @@ function chatReplies(o){const{won,top,fz,hype,ld,g,b}=o,N=nmOf,team=()=>fx({chem
   for(let i=pool.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[pool[i],pool[j]]=[pool[j],pool[i]];}
   const out=sit.slice(0,2);while(out.length<3&&pool.length)out.push(pool.shift());
   out.push({t:'[Leave it on read]',silent:true});return out;}
+/* the last chat: after the state final, nobody's talking about box scores */
+async function champChat(won,res,g){const b=S.box,has=k=>k==='lou'||k==='kai'||(S.chem&&k in S.chem),inn=k=>has(k)&&!(k==='stroud'&&S.f.stroud_gone)&&!(k==='benny'&&S.f.benny_hold&&!S.f.benny_back);
+  const W=won?{benny:'WE ARE STATE CHAMPIONS. I HAVE SAID IT 400 TIMES. I AM GOING TO SAY IT 400 MORE',malik:'state champs. i have never been this quiet. i don\'t know what to do with my hands',isaia:'Ours.',stroud:'"seventy years and this is how it ends." yeah. with us.',
+      kai:'four years ago this was just open gym. look at us. look at us.',lou:['I LOST MY VOICE IN FORT WAYNE. I AM TYPING IN ALL CAPS BECAUSE I CANNOT YELL. WE DID IT.','The last game that building\'s name will ever play, and it\'s ours forever. We built this. All of us.']}
+    :{malik:'i can\'t stop replaying it. i\'m not gonna stop. that\'s fine',isaia:'Still ours.',stroud:'second in the state. for a school that doesn\'t exist on monday. put that on a banner',benny:'I\'M SAD BUT I\'M ALSO SO PROUD. BOTH. AT THE SAME TIME. IS THAT ALLOWED',
+      kai:'seventy years of that school and we were the last ones to play for it. i\'m glad it was us.',lou:['Eighteen thousand people watched us not quit.','We built this. Nobody gets to take that back. Not even a scoreboard.']};
+  const msgs=[];for(const k of['benny','malik','isaia','stroud','kai','lou']){if(!inn(k)||!W[k])continue;for(const t of[].concat(W[k]))msgs.push({w:nmOf(k),t});}
+  const team=()=>fx({chem:{team:1}});
+  const reply=won?[
+    {t:'“We built this.”',me:'we built this.',fx:team,then:[{w:'Kai',t:'we built this.'},{w:'Lou',t:'WE BUILT THIS.'}]},
+    {t:'“Thank you. All of you. For all of it.”',me:'thank you. all of you. for all of it.',fx:team,then:[{w:'Lou',t:'Stop. I\'m in a parking lot crying into a pie Dot gave me.'}]},
+    {t:'“Same time next year?”',me:'same time next year?',then:[{w:'Kai',t:'there is no next year, idiot.'},{w:'Kai',t:'…yeah. same time next year.'}]},
+    {t:'[Scroll back up and read it all again]',silent:true}]
+   :[{t:'“We built this anyway.”',me:'we built this anyway.',fx:team,then:[{w:'Kai',t:'we did.'},{w:'Lou',t:'We did.'}]},
+    {t:'“I wanted it for you guys.”',me:'i wanted it for you guys.',fx:team,then:[{w:'Kai',t:'don\'t. we got here because of you.'}]},
+    {t:'“Best four years of my life.”',me:'best four years of my life.',then:[{w:'Lou',t:'Mine too. Don\'t tell anyone. Tell everyone.'}]},
+    {t:'[Scroll back up and read it all again]',silent:true}];
+  await phoneChat({title:'HH HOOPS',time:'12:47 AM',head:`<b>${won?'CLASS 3A STATE CHAMPIONS':'CLASS 3A STATE RUNNER-UP'}</b><br>${won?'W':'L'} ${res[0]}–${res[1]} · Indianapolis<br>Theo: ${b.pts||0} pts · ${b.ast||0} ast · ${b.stops||0} stops`,msgs,reply});}
 async function postGame(){if(IS_FR2()||!S||!S.box||!S.box.final||S.box.chat)return;S.box.chat=1;const b=S.box;if(!(b.ev>0))return;
   try{const res=S.score[0]!==S.score[1]?S.score.slice():(b.res||S.score.slice()),won=res[0]>res[1],g=gradeOf(b,won),opp=oppTitle(b.opp);
+    if(S.f.state8&&!S.f.state8chat){S.f.state8chat=1;S.lastGrade={g,opp,ep:S.ep,line:`${b.pts||0} points, ${b.ast||0} assists.`};return await champChat(won,res,g);}
     S.lastGrade={g,opp,ep:S.ep,line:`${b.pts||0} point${b.pts===1?'':'s'}, ${b.ast||0} assist${b.ast===1?'':'s'}, ${b.stops||0} stop${b.stops===1?'':'s'}.`};
     const{hype,lead}=chatCrew(),msgs=[],T=k=>Math.min(3,trustBase(k)),cold=k=>k==='lou'&&S.f.lou_cold;
     msgs.push({w:nmOf(hype),t:pickOne((won?HYPE_W:HYPE_L)[hype]||['W'])});
