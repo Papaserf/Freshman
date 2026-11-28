@@ -615,6 +615,7 @@ const P={
   point:()=>({hy:0,lean:0,shx:[.06,-1.55],shz:[-.12,.05],el:[-.18,-.05],hpx:[0,0],kn:[0,0]}),
   sit:()=>({hy:-.45,lean:-.05,shx:[-.7,-.7],shz:[-.1,.1],el:[-.6,-.6],hpx:[-1.55,-1.55],kn:[1.45,1.45]}),
   sitbench:()=>({hy:-.44,lean:.25,shx:[-.2,-.2],shz:[-.1,.1],el:[-.9,-.9],hpx:[-1.5,-1.5],kn:[1.5,1.5],hdx:.15}),
+  sitphone:()=>({hy:-.44,lean:.3,shx:[-.45,-.45],shz:[-.18,.18],el:[-1.6,-1.6],hpx:[-1.5,-1.5],kn:[1.5,1.5],hdx:.42}),
   fallen:()=>({hy:-.6,lean:-.2,shx:[-2.4,-2.4],shz:[-.6,.6],el:[-.2,-.2],hpx:[-1.2,-.6],kn:[.4,.8],rx:-1.38})
 };
 function updChar(c,dt){
@@ -639,7 +640,7 @@ function updChar(c,dt){
   c.head.rotation.x=cur.hdx-br*2+(c.talk?Math.sin(c.t*9)*.035:0);
   c.head.rotation.y=c.talk?Math.sin(c.t*2.3)*.05:0;
   let d=c.yaw-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.g.rotation.y+=d*(1-Math.exp(-dt*9));
-  if(c.seat&&c.pose!=='sitbench'&&c.pose!=='sit'){c.seat=false;if(c.g.parent===scene)c.g.position.y=0;}
+  if(c.seat&&c.pose!=='sitbench'&&c.pose!=='sit'&&c.pose!=='sitphone'){c.seat=false;if(c.g.parent===scene)c.g.position.y=0;}
   if(c.glb)syncBones(c);
 }
 function sitOn(c,x,z,yaw,top,pose='sitbench'){put(c,x-Math.sin(yaw)*.08,z-Math.cos(yaw)*.08,yaw,pose);c.seat=true;c.g.position.y=top+.05-((c.glb?.94:.93)-.44)*c.k;}
