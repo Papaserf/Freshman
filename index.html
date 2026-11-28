@@ -4010,7 +4010,7 @@ async function i5(){ // at Westbury
     await cap('Up one. Seven seconds. Westbury ball. Okafor points at Theo, then at Stroud.',2600);
     const knows=!!S.f.knows_stroud_right;
     if(knows)await say(null,'<i>Right after the hesitation. Every time. Dante said it.</i>',2200);
-    const ok=await isoStop(EX.stroud,{label:'LAST STOP',beats:[{dir:'none',t:.7},{dir:'right',t:knows?.62:.5},{dir:'left',t:.5},{dir:'right',t:knows?.56:.46}],line:'<i>(to Theo, not smiling now)</i> You don\'t even know what he\'s gonna do to you.',good:[kai,'<i>(grabbing Theo by both shoulders)</i> THAT\'S MINE TOO. THAT\'S OURS.'],bad:[EX.stroud,'<i>(walking off, not celebrating)</i> Welcome to it.']});
+    const ok=await isoStop(EX.stroud,{label:'LAST STOP',beats:[{dir:'none',t:.7},{dir:'right',t:knows?.62:.5},{dir:'none',t:.62},{dir:'right',t:knows?.56:.46}],line:'<i>(to Theo, not smiling now)</i> You don\'t even know what he\'s gonna do to you.',good:[kai,'<i>(grabbing Theo by both shoulders)</i> THAT\'S MINE TOO. THAT\'S OURS.'],bad:[EX.stroud,'<i>(walking off, not celebrating)</i> Welcome to it.']});
     res=ok?'W':'L';S.f.westbury=res;S.log.westbury=ok?'stopped Stroud on the last possession':'got beat by Stroud on the last possession';
   }else{
     sitOn(theo,-4.4,-8.05,0,.45);put(coach,-1.8,-7.2,0,'cross');shot(V(-1.8,1.2,-5.2),V(-4.4,1,-8.2),{fov:38});
@@ -5293,7 +5293,8 @@ async function clutch(o){ensureBox();skInit();await teach('clutch');
         good:[lou_,'SECOND CHANCE!'],bad:[O[2],'<i>(grabbing it)</i> Mine.']});}
     }else{
       const beats=[];const nb=3+(Math.random()*2|0);const pref=o.tell||(['left','right'][(Math.random()*2)|0]);
-      for(let i=0;i<nb;i++){const r=Math.random();beats.push({dir:r<.18?'none':r<.62?pref:(pref==='left'?'right':'left'),t:(.52+Math.random()*.2)*(.85+sk('def')/330)*(scouted?1.15:1)});}
+      const odd=pref==='left'?'right':'left',lean=scouted?1:o.tell?.82:.55; // scouted means every time; a coach's tip is usually
+      for(let i=0;i<nb;i++){const r=Math.random();beats.push({dir:r<.16?'none':(lean>=1||Math.random()<lean)?pref:odd,t:(.52+Math.random()*.2)*(.85+sk('def')/330)*(scouted?1.15:1)});}
       if(scouted){await cap(`SCOUTING: ${star.name} goes ${pref.toUpperCase()}. Every time.`,1400);}
       if(pos%3===2)await helpD({driver:star,from:'lw',man:O[1],manSpot:'lc',lay:[[T.wing,'rw'],[O[3],'rw','g'],[T.big,'rb'],[O[2],'rb','g',.6]],blocker:T.big,manPct:.42,
         helpGood:[T.big,'ROTATION!'],helpBurn:[O[1],'Thanks.'],stayGood:[T.wing,'GET THAT OUT!'],stayBurn:[star,'Too easy.'],stealGood:[T.wing,'HANDS!'],stealBurn:[star,'Guessed wrong.']});
