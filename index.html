@@ -1994,6 +1994,32 @@ function oppTitle(k){const t=(TEAMS[k]&&TEAMS[k].name)||k||'them';return String(
 function chatCrew(){const s=seasonOf(),has=k=>!!S.chem&&k in S.chem;
   const hype=s===1?'reggie':s===4&&!(S.f.benny_hold&&!S.f.benny_back)?'benny':has('malik')?'malik':'reggie';
   const lead=s===1?'dante':S.f.lou_cold?'kai':'lou';return{hype,lead};}
+/* Theo's side of the group chat: the situation picks up to two, the rest come from a bigger pool so it stays fresh */
+const HOT_BACK={kai:'i know.',lou:'I was. I am a stove.',stroud:'told you.',malik:'COOKING. CHEF MALIK.',isaia:'thanks',benny:'I WAS SO HOT. I\'M STILL HOT',dante:'always cooking, rook.',reggie:'chef reggie in the building',nico:'!!!'};
+const SORRY_BACK={kai:'yeah you do.',lou:'Apology accepted. I accept all apologies. It\'s a rebounding thing.',stroud:'we good.',malik:'you better. i\'m keeping receipts',isaia:'ok',benny:'IT\'S OK!! I FORGIVE YOU!!',dante:'we good, rook.',reggie:'it\'s ok i got content anyway',nico:'all good!'};
+function chatReplies(o){const{won,top,fz,hype,ld,g,b}=o,N=nmOf,team=()=>fx({chem:{team:1}}),sit=[],pool=[];
+  if(top)sit.push({t:`“@${N(top)} keep running.”`,me:`@${N(top).toLowerCase()} keep running`,fx:()=>fx({chem:{[top]:1}}),then:[{w:N(top),t:FEDBACK[top]||'bet.'}]});
+  if(fz)sit.push({t:`“@${N(fz)} my bad. Next game.”`,me:`@${N(fz).toLowerCase()} my bad. next game`,fx:()=>fx({chem:{[fz]:1}}),then:[{w:N(fz),t:SORRY_BACK[fz]||'we good.'}]});
+  const hot=Object.keys(b.rh||{}).filter(k=>b.rh[k]>=2&&k!==top&&HOT_BACK[k])[0];
+  if(hot)sit.push({t:`“@${N(hot)} you were cooking.”`,me:`@${N(hot).toLowerCase()} you were COOKING`,fx:()=>fx({chem:{[hot]:1}}),then:[{w:N(hot),t:HOT_BACK[hot]}]});
+  if(won){
+    pool.push({t:'“Team win.”',me:'team win.',fx:team,then:[{w:N(ld),t:'👊'}]});
+    pool.push({t:'“Food. Who\'s driving?”',me:'food. who\'s driving',fx:team,then:[{w:N(hype),t:pickOne(['ME. i\'ll drive. everybody fits if nobody breathes','not me. my car smells like feet. but i\'ll come'])}]});
+    pool.push({t:'“Don\'t get comfortable. Film tomorrow.”',me:'don\'t get comfortable. film tomorrow',fx:()=>fx({coach:1}),then:[{w:N(hype),t:'ok COACH reyes 🙄'},{w:N(ld),t:'he\'s right though.'}]});
+    pool.push({t:`“@${N(hype)} post the highlights.”`,me:`@${N(hype).toLowerCase()} post the highlights`,fx:()=>fx({hype:1}),then:[{w:N(hype),t:'ALREADY UPLOADING'}]});
+    if(/^A/.test(g))pool.push({t:'“Y\'all made me look good.”',me:'y\'all made me look good',fx:team,then:[{w:N(ld),t:'we know.'}]});
+    pool.push({t:'“That\'s one. Next.”',me:'that\'s one. next.',fx:()=>fx({respect:1}),then:[{w:N(ld),t:'next.'}]});
+  }else{
+    pool.push({t:'“We go again.”',me:'we go again.',fx:team,then:[{w:N(ld),t:'always.'}]});
+    pool.push({t:'“That one\'s on me.”',me:'that one\'s on me',fx:()=>fx({respect:1,chem:{team:1}}),then:[{w:N(ld),t:'it\'s on all of us.'}]});
+    pool.push({t:'“Film at 7. I\'ll be there at 6:30.”',me:'film at 7. i\'ll be there at 6:30',fx:()=>fx({coach:1}),then:[{w:'Kai',t:'6:15.'}]});
+    pool.push({t:'“Refs were cooked.”',me:'refs were cooked',then:[{w:N(ld),t:'…we were cooked too.'}]});
+    pool.push({t:`“@${N(hype)} don't post anything.”`,me:`@${N(hype).toLowerCase()} don't post anything`,then:[{w:N(hype),t:'already deleted. it never happened'}]});
+    if(/^[DF]/.test(g))pool.push({t:'“I owe y\'all one.”',me:'i owe y\'all one',fx:team,then:[{w:N(ld),t:'you owe us like three. but ok.'}]});
+  }
+  for(let i=pool.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const out=sit.slice(0,2);while(out.length<3&&pool.length)out.push(pool.shift());
+  out.push({t:'[Leave it on read]',silent:true});return out;}
 async function postGame(){if(IS_FR2()||!S||!S.box||!S.box.final||S.box.chat)return;S.box.chat=1;const b=S.box;if(!(b.ev>0))return;
   try{const res=S.score[0]!==S.score[1]?S.score.slice():(b.res||S.score.slice()),won=res[0]>res[1],g=gradeOf(b,won),opp=oppTitle(b.opp);
     S.lastGrade={g,opp,ep:S.ep,line:`${b.pts||0} point${b.pts===1?'':'s'}, ${b.ast||0} assist${b.ast===1?'':'s'}, ${b.stops||0} stop${b.stops===1?'':'s'}.`};
@@ -2004,11 +2030,7 @@ async function postGame(){if(IS_FR2()||!S||!S.box||!S.box.final||S.box.chat)retu
     const seen=b.seen||{},looks=b.looks||{},frozen=Object.keys(seen).filter(k=>seen[k]>=3&&!(looks[k]>0)&&k!==top&&!cold(k)&&FROZE[k])[0]||null;
     let fz=null;if(frozen&&((b.ast||0)>=2||(b.pts||0)>=8)){msgs.push({w:nmOf(frozen),t:FROZE[frozen][T(frozen)]});fz=frozen;}
     const ld=lead;if(/^A/.test(g)&&GRADE_A[ld])msgs.push({w:nmOf(ld),t:pickOne(GRADE_A[ld])});else if(/^[CDF]/.test(g)&&GRADE_C[ld])msgs.push({w:nmOf(ld),t:pickOne(GRADE_C[ld])});
-    const reply=[];
-    reply.push(won?{t:'“Team win.”',me:'team win.',fx:()=>fx({chem:{team:1}}),then:[{w:nmOf(ld),t:'👊'}]}:{t:'“We go again.”',me:'we go again.',fx:()=>fx({chem:{team:1}}),then:[{w:nmOf(ld),t:'always.'}]});
-    if(top)reply.push({t:`“@${nmOf(top)} keep running.”`,me:`@${nmOf(top).toLowerCase()} keep running`,fx:()=>fx({chem:{[top]:1}}),then:[{w:nmOf(top),t:FEDBACK[top]||'bet.'}]});
-    if(fz)reply.push({t:`“@${nmOf(fz)} my bad. Next game.”`,me:`@${nmOf(fz).toLowerCase()} my bad. next game`,fx:()=>fx({chem:{[fz]:1}}),then:[{w:nmOf(fz),t:FEDBACK[fz]||'bet.'}]});
-    reply.push({t:'[Leave it on read]',silent:true});
+    const reply=chatReplies({won,top,fz,hype,ld,g,b});
     await phoneChat({title:'HH HOOPS',time:'10:'+(40+((Math.random()*19)|0))+' PM',head:`<b>${won?'W':'L'} ${res[0]}–${res[1]}</b> against ${opp}<br>Theo: ${b.pts||0} pts · ${b.ast||0} ast · ${b.stops||0} stops · ${b.tov||0} TO<br>Teammate grade: <b class="gr">${g}</b>`,msgs,reply});}
   catch(e){if(e===ABORT)throw e;console.error(e);}}
 
@@ -2056,7 +2078,7 @@ async function offDay(){if(IS_FR2()||!S||seasonOf()<2||S.f['offday'+S.ep])return
     if(!cold)fx({chem:{[k]:1}});}
   catch(e){if(e===ABORT)throw e;console.error(e);}
   finally{document.body.classList.remove('phoneup');}}
-{const _sc=seasonCard;seasonCard=async function(h){await _sc(h);await offDay();};}
+/* off-day texts retired: they got old fast */
 
 /* ---- 11. the yearbook: everybody signs it, and they sign it the way they feel ---- */
 const YB={
