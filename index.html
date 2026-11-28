@@ -45,6 +45,8 @@ body.panel #frame{opacity:1;transform:scale(1) rotate(-.7deg)}
 #horse b{font:700 15px 'Barlow Condensed';letter-spacing:.06em;color:var(--ink);margin-right:6px}
 #horse i{font:400 24px/1 'Anton';font-style:normal;color:rgba(13,13,15,.18);width:20px;text-align:center}
 #horse i.on{color:#b3262e}
+#card.tall{justify-content:flex-start}
+#card .hback{position:sticky;top:0;z-index:3;align-self:flex-start;font:700 17px 'Barlow Condensed',sans-serif;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px 14px;cursor:pointer;margin-bottom:6px}#card .hback:hover{background:var(--gold)}
 #card .hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(900px,94vw);margin-top:18px}
 @media(max-width:700px){#card .hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #card .hb{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 12px;cursor:pointer;font-family:'Barlow Condensed'}
@@ -2177,16 +2179,18 @@ const glyphA=()=>IN.last==='pad'?'<b style="background:#2f9e44;color:#fff;border
 const glyphX=()=>IN.last==='pad'?'<b style="background:#2463c9;color:#fff;border-radius:50%;padding:0 8px;margin-right:8px">X</b>':IN.last==='kb'?'<b style="margin-right:8px">[2]</b>':'';
 const EPISODES=[[1,'ZERO','Open Gym',null],[10,'1','Cut List','ep0'],[20,'2','Splinters & Spotlights','ep1'],[30,'3','The Holiday Classic','ep2'],[40,'4','Ineligible','ep3'],[50,'5','Improper Benefits','ep4'],[70,'6','The Inquiry','ep5'],[80,'7','The Hearing','ep6'],[90,'8','The Last Practice','ep7'],[100,'SOPH · EP 1','Summer Reruns','ep8'],[110,'SOPH · EP 2','Road Greys','ep9'],[120,'SOPH · EP 3','Standings','ep10'],[130,'SOPH · EP 4','The Fork','ep11'],[140,'SOPH · EP 5','Program / Outside','ep12'],[150,'SOPH · EP 6','Rematch','ep13'],[160,'SOPH · EP 7','Sectionals','ep14'],[170,'SOPH · EP 8','The Long Hallway','ep15'],[180,'JUNIOR · EP 1','First Person','ep16'],[190,'JUNIOR · EP 2','Second Draft','ep17'],[200,'JUNIOR · EP 3','The Fan','ep18'],[210,'JUNIOR · EP 4','Substitute','ep19'],[220,'JUNIOR · EP 5','Holiday Classic','ep20'],[230,'JUNIOR · EP 6','Paper Trail','ep21'],[240,'JUNIOR · EP 7','On the Record','ep22'],[250,'JUNIOR · EP 8','Sectional','ep23']];
 function episodePick(){const card=$('#card');
-  card.innerHTML=`<h1 style="font-size:clamp(46px,9vw,96px)">EPISODES</h1><h2>FRESHMAN · SOPHOMORE · JUNIOR</h2><div class="hgrid">${EPISODES.map(([g,n,t,req],i)=>{const ok=!req||hasSave(req);return `<button class="hb ep${ok?'':' lk'}" data-i="${i}" ${ok?'':'disabled'}><b>${n.includes('·')?n:'EPISODE '+n}</b><em>${ok?t:'Locked'}</em>${hasSave(i===0?'ep0':'ep'+i)?'<i>✓ Played</i>':''}</button>`;}).join('')}</div><p style="opacity:.7">${IN.last==='touch'?'Tap an episode':'Arrows to move · '+glyphA()+'to play · B / [4] to go back'}</p>`;
-  card.classList.add('on');card.scrollTop=0;
-  const bs=[...card.querySelectorAll('.hb')];let f=0;const foc=()=>bs.forEach((b,i)=>b.classList.toggle('f',i===f));foc();
+  card.innerHTML=`<button class="hback">← Back to title</button><h1 style="font-size:clamp(46px,9vw,96px)">EPISODES</h1><h2>FRESHMAN · SOPHOMORE · JUNIOR</h2><div class="hgrid">${EPISODES.map(([g,n,t,req],i)=>{const ok=!req||hasSave(req);return `<button class="hb ep${ok?'':' lk'}" data-i="${i}" ${ok?'':'disabled'}><b>${n.includes('·')?n:'EPISODE '+n}</b><em>${ok?t:'Locked'}</em>${hasSave(i===0?'ep0':'ep'+i)?'<i>✓ Played</i>':''}</button>`;}).join('')}</div><p style="opacity:.7">${IN.last==='touch'?'Tap an episode':'Arrows to move · '+glyphA()+'to play · B / [4] to go back'}</p>`;
+  card.classList.add('on','tall');card.scrollTop=0;
+  const bs=[...card.querySelectorAll('.hb')];let f=0;const foc=(scroll)=>{bs.forEach((b,i)=>b.classList.toggle('f',i===f));if(scroll&&bs[f])bs[f].scrollIntoView({block:'nearest',behavior:'smooth'});};foc();
   return waitable(done=>{const fin=i=>{done(i<0?-1:EPISODES[i][0]);};
+    card.querySelector('.hback').addEventListener('pointerdown',e=>{e.stopPropagation();fin(-1);});
+    bs.forEach((b,i)=>b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!b.disabled){f=i;foc();}}));
     bs.forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.pointerType==='touch')setLast('touch');if(!b.disabled)fin(i);}));
     let armed=false;setTimeout(()=>armed=true,400);
     const off=onIn((x,t)=>{if(t!=='down')return;const cols=getComputedStyle(card.querySelector('.hgrid')).gridTemplateColumns.split(' ').length;
       if(x==='right')f=Math.min(bs.length-1,f+1);else if(x==='left')f=Math.max(0,f-1);else if(x==='down')f=Math.min(bs.length-1,f+cols);else if(x==='up')f=Math.max(0,f-cols);
-      else if(x==='A'&&armed){if(!bs[f].disabled)return fin(f);}else if(x==='B'&&armed)return fin(-1);foc();});
-    return()=>off();});}
+      else if(x==='A'&&armed){if(!bs[f].disabled)return fin(f);}else if(x==='B'&&armed)return fin(-1);foc(true);});
+    return()=>{off();card.classList.remove('tall');};});}
 async function prevRecap(){const L=Object.values(S.log||{}).filter(x=>typeof x==='string'&&x.length>4&&!/^\d/.test(x));if(L.length<3)return;
   const pick=L.slice(-4),card=$('#card');card.innerHTML=`<h2 style="margin-top:0;letter-spacing:.3em">PREVIOUSLY ON</h2><h1 style="font-size:clamp(46px,9vw,96px)">FRESHMAN</h1><div class="rows">${pick.map(t=>`<div class="row"><span>You ${t}.</span></div>`).join('')}</div>`;
   card.classList.add('on');card.scrollTop=0;await waitSkip(5200);card.classList.remove('on');}
