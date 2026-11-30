@@ -413,6 +413,12 @@ function shirtTex(o){return ctex(512,256,(x,w,h)=>{
   const tc=o.txtCol||(o.shirt>0xaaaaaa?'#151515':'#f2ead6');x.fillStyle=tc;x.textAlign='center';x.textBaseline='middle';
   if(o.letter){x.fillStyle='#e0c06a';x.font='120px Anton';x.fillText('H',w/2+58,108);x.strokeStyle='#111';x.lineWidth=4;x.strokeText('H',w/2+58,108);
     x.fillStyle='#f2ead6';x.fillRect(w/2-4,0,8,h);x.fillStyle='#111';for(let y=30;y<h;y+=36){x.beginPath();x.arc(w/2,y,4,0,7);x.fill();}return;}
+  if(o.suit){const sh=hx(o.inner||0xf4f2ec),ed=hx(shade(o.shirt,.6)),tie=hx(o.tie||0x7fb8e6);
+    x.fillStyle=sh;x.beginPath();x.moveTo(w/2-44,0);x.lineTo(w/2+44,0);x.lineTo(w/2,h*.58);x.fill();
+    x.fillStyle=tie;x.beginPath();x.moveTo(w/2-9,6);x.lineTo(w/2+9,6);x.lineTo(w/2+13,h*.5);x.lineTo(w/2,h*.58);x.lineTo(w/2-13,h*.5);x.fill();
+    x.strokeStyle=ed;x.lineWidth=8;x.beginPath();x.moveTo(w/2-48,0);x.lineTo(w/2-4,h*.62);x.moveTo(w/2+48,0);x.lineTo(w/2+4,h*.62);x.stroke();
+    x.fillStyle='#15171b';for(const y of[h*.7,h*.84]){x.beginPath();x.arc(w/2,y,5,0,7);x.fill();}
+    x.strokeStyle=ed;x.lineWidth=4;x.beginPath();x.moveTo(w/2-120,h*.74);x.lineTo(w/2-72,h*.74);x.moveTo(w/2+72,h*.74);x.lineTo(w/2+120,h*.74);x.stroke();return;}
   if(o.cardigan){const ic=hx(o.inner||0x2c3446),ed=hx(shade(o.shirt,.55));x.fillStyle='rgba(0,0,0,.07)';for(let i=0;i<w;i+=6)x.fillRect(i,0,2,h);
     x.fillStyle=ic;x.beginPath();x.moveTo(w/2-38,0);x.lineTo(w/2+38,0);x.lineTo(w/2+6,h*.62);x.lineTo(w/2+6,h);x.lineTo(w/2-6,h);x.lineTo(w/2-6,h*.62);x.fill();
     x.strokeStyle=ed;x.lineWidth=7;x.beginPath();x.moveTo(w/2-40,0);x.lineTo(w/2-9,h*.62);x.lineTo(w/2-9,h);x.moveTo(w/2+40,0);x.lineTo(w/2+9,h*.62);x.lineTo(w/2+9,h);x.stroke();
@@ -5254,7 +5260,7 @@ async function isoMove(o){ensureBox();hideAll();setScore(S.score[0],S.score[1]);
     if(ok){walkNow(theo,HOOP.x+1.4,.5,{speed:5.4,dribble:true});await until(()=>!theo.move);const mk=roll(.8);await layup(ball,theo,mk);if(mk){pts=2;us(2,2);}}else{camRim();const r=await qShot({mod:2,shooter:theo,label:'CONTESTED'});await shootBall(ball,theo,r==='green'?'make':'front');if(r==='green'){pts=3;us(3,3);}}}
   return pts;}
 // the whole stretch: alternate trips until the clock runs out
-async function clutch(o){ensureBox();skInit();await teach('clutch');
+async function clutch(o){ensureBox();skInit();ADJ=0;o._calls={};await teach('clutch');
   const T=o.team,O=o.opp,star=O[0];let secs=o.secs||120,ours=o.first!=='them',q=o.q||'Q4';let pos=0;
   setScore(o.us,o.them);const fmt=t=>`${q}  ${Math.floor(t/60)}:${String(Math.max(0,Math.floor(t%60))).padStart(2,'0')}`;setClock(fmt(secs));
   const scouted=has('read')||S.f['scout_'+o.oppKey];
@@ -5281,8 +5287,9 @@ async function clutch(o){ensureBox();skInit();await teach('clutch');
       const HL=S.f.captain==='yes'||S.f.captain==='silent'?['<i>(holding up the whiteboard)</i> Your call, captain.','Captain\'s choice. Choose well. Or quickly. Ideally both.','<i>(tapping the board)</i> You know what they\'re giving us. Take it.','I have a preference. I am not going to tell you what it is.']:['<i>(pointing at the whiteboard)</i> Pick one. Quickly.','<i>(tapping the board twice)</i> One of these. Now.','The numbers like two of these. Pick one of the two.','<i>(sighing)</i> Choose. I\'ll pretend I agree.'];
       await say(hollis,HL[(Math.random()*HL.length)|0],1400);
       const wc=(secs<=40||q==='OT')?wantsIt([sh_,T.wing,T.benny],lou_):null;if(wc){if(wc===scr){const ci=offer.findIndex(x=>x.k==='cs');if(ci>=0)offer.splice(ci,1);}offer.unshift({t:`<b>${wc.name}</b> wants it.${tDots(wc)}`,k:'want'});if(offer.length>4){let j=offer.length-1;while(j>0&&(offer[j].k==='to'||offer[j].k==='me3'))j--;offer.splice(j,1);}}
-      await tMenu([lou_,scr,lobber,T.benny,wc]);let c=await choose(offer,4.5);if(c<0){c=0;await cap('Hollis calls it for you.',1000);}
+      if(adjMark(offer,o._calls))await teach('adjust');await tMenu([lou_,scr,lobber,T.benny,wc]);let c=await choose(offer,4.5);if(c<0){c=0;await cap('Hollis calls it for you.',1000);}
       const k=offer[c].k,lay=[[T.wing,'lw'],[O[3],'lw','g'],[T.post,'rb'],[O[4],'rb','g',.6]];
+      await adjBefore(o._calls,k);
       if(k==='pnr')await pickRoll({myDef:O[0],big:lou_,bigDef:O[2],corner:sh_,cornerDef:O[1],lay});
       else if(k==='dk')await driveKick({myDef:O[0],kick:sh_,kickSpot:'lc',kickDef:O[1],dump:lou_,dumpSpot:'rb',dumpDef:O[2],kickPct:.4+sk('pass')/400,lay:[[T.wing,'rw'],[O[3],'rw','g']],
         kickGood:[sh_,'<i>(backpedaling, three fingers up)</i>'],kickMiss:[sh_,'My bad.'],dumpGood:[lou_,'Big man touch!'],dumpMiss:[lou_,'Rimmed out.'],finishGood:[T.wing,'And one energy!'],finishBad:[O[2],'Not here.'],tov:[O[0],'Thank you.']});
@@ -5290,6 +5297,7 @@ async function clutch(o){ensureBox();skInit();await teach('clutch');
       else if(k==='cs')await offScreen({shooter:scr,screener:lou_,def:O[1],scDef:O[2],myDef:O[0],lay:[[scr===sh_?T.wing:sh_,'lw'],[O[3],'lw','g'],[T.post,'lc'],[O[4],'lc','g',1]]});
       else if(k==='want'){await say(wc,WANT_LINE[tKey(wc)]||'Give it here.',1300);await offScreen({shooter:wc,screener:lou_,def:O[1],scDef:O[2],myDef:O[0],bonus:.08,lay:[[wc===sh_?T.wing:sh_,'lw'],[O[3],'lw','g'],[T.post,'lc'],[O[4],'lc','g',1]]});}
       else await isoMove({move:k,myDef:O[0],lobber,lay:k==='lob'?[[T.wing,'rw'],[O[3],'rw','g']]:lay});
+      await adjAfter(o._calls,k);
       if(S.score[0]===before[0]&&roll(.3+sk('iq')/400)){const rb=await boardBattle({putback:true,shooter:theo,spot:'top',big:O[2],lay:[[T.wing,'lw'],[O[3],'lw','g']],need:Math.round(10-sk('handle')/25),
         good:[lou_,'SECOND CHANCE!'],bad:[O[2],'<i>(grabbing it)</i> Mine.']});}
     }else{
@@ -7532,6 +7540,52 @@ async function plateOff(ms=900){if(!PLATE.el||!PLATE.el.classList.contains('on')
 function plateKill(){if(!PLATE.el)return;PLATE.el.style.transition='none';PLATE.el.classList.remove('on');PLATE.run=false;}
 
 {const _c=clearUI;clearUI=function(){_c();plateKill();};}
+/* ================= POLISH 2: remembered choices, coach adjustments ================= */
+/* ---- 1. "___ will remember that." fires on every choice that really moves someone ---- */
+var ADJ=0,LASTSAY=null,_memT=0;
+const MEM_NAME={team:'The team',cast:'Coach Castellanos',morris:'Coach Morris'};
+function memName(k){if(MEM_NAME[k])return MEM_NAME[k];if(k==='coach')return IS_FR2()?'Coach Morris':'Coach Hollis';
+  if(k==='family')return LASTSAY===mom?'Mom':LASTSAY===dad?'Dad':'Mom and Dad';
+  const c=chars.find(x=>x.key===k);if(!c||!c.name)return k.charAt(0).toUpperCase()+k.slice(1);return c.name.toLowerCase().replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());}
+{const _say=say;say=function(c,...a){if(c)LASTSAY=c;return _say(c,...a);};}
+{const _fx3=fx;fx=function(o){
+  const moved=[];
+  if(o&&!gameOn){if(o.chem)for(const k in o.chem){const d=o.chem[k];if(d>=2||d<=-1)moved.push([k,d]);}
+    for(const k of['family','coach'])if(o[k]&&(o[k]>=2||o[k]<=-1))moved.push([k,o[k]]);}
+  const before=moved.map(([k])=>TRUST_GUYS.includes(k)?trustBase(k):null);
+  const r=_fx3(o);
+  if(moved.length){const nm=moved.map(([k,d])=>[memName(k),d]);
+    for(const [n,d] of nm)if(n)(S.mem=S.mem||[]).push([n,d]);
+    let bi=0;moved.forEach((m,i)=>{if(Math.abs(m[1])>Math.abs(moved[bi][1]))bi=i;});
+    const tier=before[bi]!=null&&trustBase(moved[bi][0])!==before[bi]; // a trust-tier notice already says it
+    if(nm[bi][0]&&!tier&&performance.now()-_memT>1500){_memT=performance.now();remember(nm[bi][0]);}}
+  return r;};}
+/* the recap at the end of every episode says who will remember */
+function memRow(){const m=S&&S.mem;if(!m||!m.length)return'';const net={},ord=[];
+  for(const [n,d] of m){if(!(n in net)){net[n]=0;ord.push(n);}net[n]+=d;}
+  const xs=ord.filter(n=>net[n]!==0).slice(0,6);if(!xs.length)return'';
+  return `<div class="row memrow"><b>THEY'LL REMEMBER</b><span>${xs.map(n=>`${n}&nbsp;<i style="font-style:normal;color:${net[n]>0?'#2f9e44':'#c0392b'}">${net[n]>0?'▲':'▼'}</i>`).join(' &nbsp;·&nbsp; ')}</span></div>`;}
+new MutationObserver(()=>{const card=$('#card');if(!card||!card.classList.contains('on'))return;
+  const h=[...card.querySelectorAll('h2')].find(x=>/YOUR CHOICES/.test(x.textContent));if(!h||card.querySelector('.memrow'))return;
+  const html=memRow();if(!html){if(S)S.mem=[];return;}
+  const rows=card.querySelector('.rows');if(rows)rows.insertAdjacentHTML('beforeend',html);else h.insertAdjacentHTML('afterend',`<div class="rows">${html}</div>`);
+  S.mem=[];}).observe(document.getElementById('card'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+
+/* ---- 2. the other bench adjusts: call the same play three times and they sit on it ---- */
+{const _qa=qShot;qShot=async function(o={}){if(ADJ&&gameOn)o=Object.assign({},o,{mod:(o.mod||0)+ADJ});return _qa(o);};}
+{const _qb=qPass;qPass=async function(o={}){if(ADJ&&gameOn)o=Object.assign({},o,{wm:(o.wm||1)*(1-.22*ADJ)});return _qb(o);};}
+{const _tp=tPct;tPct=function(c,p){const v=_tp(c,p);return ADJ&&gameOn?clamp(v-.12*ADJ,.08,.94):v;};}
+const SEEN_TXT=' <i style="opacity:.78;font-weight:500">· they\'ve seen it</i>';
+function adjMark(offer,calls){let any=false;offer.forEach(x=>{if(x.k&&x.k!=='to'&&x.k!=='want'&&(calls[x.k]||0)>=2){any=true;if(x.t.indexOf('seen it')<0)x.t+=SEEN_TXT;}});return any;}
+TEACH.adjust=()=>`<h3>THEY ADJUST</h3><ol><li>Call the same play twice and the other bench notices.</li><li>A third time, they're sitting on it: your window shrinks, passes get tighter, and your guys get a worse look.</li><li>The menu tells you when they've <i>seen it</i>. The play they haven't seen is usually the open one.</li></ol>`;
+async function adjBefore(calls,k){if(!k||k==='to'||k==='want'){ADJ=0;return;}
+  const n=calls[k]||0;calls[k]=n+1;ADJ=n>=2?Math.min(2,n-1):0;
+  if(ADJ)await cap(ADJ>1?'THEY KNOW IT\'S COMING. They\'re jumping the screen before it\'s set.':'THEY\'VE SEEN IT. Their bench is yelling the play call before you do.',1700);}
+async function adjAfter(calls,k){const was=ADJ;ADJ=0;if(!was&&k&&k!=='to'&&k!=='want'&&calls[k]===2)await cap('Their coach is off the bench, pointing at his bigs. He\'s seen that one twice now.',1700);}
+{const _cu2=clearUI;clearUI=function(...a){ADJ=0;return _cu2(...a);};}
+/* phone posts accept [name,text] comment pairs too (one Season 1 post used them and showed 'undefined') */
+{const _pp=phonePost;phonePost=function(p){if(p&&p.comments)p=Object.assign({},p,{comments:p.comments.map(c=>Array.isArray(c)?{n:c[0],t:c[1]}:c)});return _pp(p);};}
+
 /* ================= runner, menu, loop ================= */
 const SCENES=[sTitle,s1,s2,s3,s4,s5,s6,s7,s8,sEnd,eTitle,e1,e2,e3,e4,e5,e6,e7,e8,eEnd,e2Title,f1,f2,f3,f4,f5,f6,f7End,null,null,g0,g1,g2,g3,g4,g5,g6,g7End,null,null,h0,h1,h2,h3,h4,h5,h6,h7,h8End,null,i0,i1,i2,i3,i4,i5,i6,i7,i8End,null,horseMode,null,null,null,null,null,null,null,null,null,j0,j1,j2,j3,j4,j5,j6,j7,j8End,null,k0,k1,k2,k3,k4,k5,k6,k7,k8End,null,m0,m1,m2,m3,m4,m5,m6,m7End,null,null,n0,n1,n2,n3,n4,n5,n6,nEnd,null,null,p0,p1,p2,p3,p4,p5,p6,pEnd,null,null,r0,r1,r2,r3,r4,r5,r6,r7,rEnd,null,t0,t1,t2,t3,t4,t5,t6,t7,tEnd,null,w0,w1,w2,w3,w4,w5,w6,wEnd,null,null,y0,y1,y2,y3,y4,y5,y6,yEnd,null,null,z0,z1,z2,z3,z4,z5,z6,zEnd,null,null,A0,A1,A2,A3,A4,A5,A6,AEnd,null,null,B0,B1,B2,B3,B4,B5,B6,BEnd,null,null,C0,C1,C2,C3,C4,C5,C6,CEnd,null,null,D0,D1,D2,D3,D4,D5,D6,DEnd,null,null,E0,E1,E2,E3,E4,E5,E6,EEnd,null,null,F0,F1,F2,F3,F4,F5,F6,FEnd,null,null,G0,G1,G2,G3,G4,G5,G6,GEnd,null,null,H0,H1,H2,H3,H4,H5,H6,HEnd,null,null,I0,I1,I2,I3,I4,I5,I6,IEnd];
 let runToken=0;
