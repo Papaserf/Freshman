@@ -7726,6 +7726,27 @@ async function scoutCard(){if(!OPP||!OPPST||OPPST.card)return;OPPST.card=true;co
 /* FRESHMAN 2: their screens follow their habits */
 function profKind(){const P=OPP&&PROF[OPP];if(!P||!P.scr)return ['shooter','guard','driver'][(Math.random()*3)|0];const w=P.scr,t=w.shooter+w.guard+w.driver;let r=Math.random()*t;return r<w.shooter?'shooter':r<w.shooter+w.guard?'guard':'driver';}
 
+/* ================= DIALOGUE HISTORY: scroll back through what you missed ================= */
+const HIST=[];let histOpen=false;
+function histPush(who,t,kind){t=String(t==null?'':t);if(!t.replace(/<[^>]+>/g,'').trim())return;const L=HIST[HIST.length-1];if(L&&L.t===t&&L.who===who)return;HIST.push({who:who||'',t,kind,ep:S&&S.ep});if(HIST.length>160)HIST.shift();if(histOpen)histDraw();}
+{const _s=say;say=async function(c,text,ms){histPush(c?(typeof c==='string'?c:c.name):'',text,'say');return _s(c,text,ms);};}
+{const _c=cap;cap=async function(text,ms){histPush('',text,'cap');return _c(text,ms);};}
+{const _ch=choose;choose=function(opts,secs,o){const p=_ch(opts,secs,o);if(!gameOn&&p&&p.then)p.then(i=>{if(i>=0&&opts[i])histPush('YOU',opts[i].t,'pick');else if(i<0)histPush('YOU','<i>(time ran out)</i>','pick');},()=>{});return p;};}
+{const _pp=phonePost;phonePost=function(p){if(p&&p.text)histPush(p.who||'',p.text,'phone');return _pp(p);};}
+function histDraw(){const P=$('#mHistP');if(!P)return;
+  P.innerHTML=HIST.length?HIST.map(h=>h.kind==='cap'?`<p class="hc">${h.t}</p>`:h.kind==='pick'?`<p class="hp">▸ ${h.t}</p>`:`<p class="hs"><b>${h.kind==='phone'?'📱 ':''}${h.who||''}</b> ${h.t}</p>`).join(''):'<p class="hc">Nothing yet.</p>';
+  P.scrollTop=P.scrollHeight;}
+function histShow(on){histOpen=on;const P=$('#mHistP'),B=$('#mHist');if(!P)return;P.style.display=on?'block':'none';B.textContent=on?'Hide dialogue history':'Dialogue history';if(on)histDraw();}
+(()=>{const r=$('#mResume');if(!r||$('#mHist'))return;
+  r.insertAdjacentHTML('afterend','<button id="mHist">Dialogue history</button><div id="mHistP"></div>');
+  const st=document.createElement('style');st.textContent=`#mHistP{display:none;text-align:left;max-height:46vh;overflow-y:auto;margin:6px 0 12px;padding:10px 14px;background:#fffdf6;border:3px solid var(--ink);border-left:8px solid var(--gold);color:#1e1a14;font:500 17px/1.35 'Barlow Condensed'}
+   #mHistP p{margin:0 0 8px}#mHistP .hs b{color:#8a2a2a;letter-spacing:.04em;margin-right:4px}#mHistP .hc{color:#5a5248;font-style:italic}#mHistP .hp{color:#2b8a3e;font-weight:700}#mHistP i{opacity:.8}`;document.head.appendChild(st);
+  $('#mHist').onclick=()=>histShow(!histOpen);
+  const _close=closeMenu;closeMenu=function(){histShow(false);return _close();};
+  const _mn=menuNav;menuNav=function(b){const P=$('#mHistP');if(histOpen&&document.activeElement===$('#mHist')&&(b==='up'||b==='down')){const at=b==='down'?P.scrollTop+P.clientHeight>=P.scrollHeight-2:P.scrollTop<=0;if(!at){P.scrollTop+=b==='down'?110:-110;return;}}return _mn(b);};
+  addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!e.repeat&&!e.ctrlKey&&!e.metaKey){if(!menuOpen)openMenu();histShow(true);$('#mHist').focus();}});
+  const sm=document.querySelector('#menu small');if(sm)sm.insertAdjacentText('beforeend',' Press H (or open the pause menu) for dialogue history.');})();
+
 /* ================= runner, menu, loop ================= */
 const SCENES=[sTitle,s1,s2,s3,s4,s5,s6,s7,s8,sEnd,eTitle,e1,e2,e3,e4,e5,e6,e7,e8,eEnd,e2Title,f1,f2,f3,f4,f5,f6,f7End,null,null,g0,g1,g2,g3,g4,g5,g6,g7End,null,null,h0,h1,h2,h3,h4,h5,h6,h7,h8End,null,i0,i1,i2,i3,i4,i5,i6,i7,i8End,null,horseMode,null,null,null,null,null,null,null,null,null,j0,j1,j2,j3,j4,j5,j6,j7,j8End,null,k0,k1,k2,k3,k4,k5,k6,k7,k8End,null,m0,m1,m2,m3,m4,m5,m6,m7End,null,null,n0,n1,n2,n3,n4,n5,n6,nEnd,null,null,p0,p1,p2,p3,p4,p5,p6,pEnd,null,null,r0,r1,r2,r3,r4,r5,r6,r7,rEnd,null,t0,t1,t2,t3,t4,t5,t6,t7,tEnd,null,w0,w1,w2,w3,w4,w5,w6,wEnd,null,null,y0,y1,y2,y3,y4,y5,y6,yEnd,null,null,z0,z1,z2,z3,z4,z5,z6,zEnd,null,null,A0,A1,A2,A3,A4,A5,A6,AEnd,null,null,B0,B1,B2,B3,B4,B5,B6,BEnd,null,null,C0,C1,C2,C3,C4,C5,C6,CEnd,null,null,D0,D1,D2,D3,D4,D5,D6,DEnd,null,null,E0,E1,E2,E3,E4,E5,E6,EEnd,null,null,F0,F1,F2,F3,F4,F5,F6,FEnd,null,null,G0,G1,G2,G3,G4,G5,G6,GEnd,null,null,H0,H1,H2,H3,H4,H5,H6,HEnd,null,null,I0,I1,I2,I3,I4,I5,I6,IEnd];
 let runToken=0;
