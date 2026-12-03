@@ -5506,7 +5506,8 @@ async function r6(){ // Malik: the other door
     cu(theo,{d:1,fov:26});let i=await choose([{t:'“Malik. Don’t get in the car.”'},{t:'“Have fun.”'},{t:'[Stay Silent]',silent:true}],7);i=i<0?2:i;
     cu(M,{d:1.2,fov:28});
     if(i===0){await say(M,'<i>(confused, a little hurt)</i> You said the shoes were nice. You literally said nice. <i>(He gets in the car anyway.)</i>',3000);}
-    else await say(M,'<i>(grinning, already jogging toward the SUV)</i> See you, captain!',2000);
+    else if(i===1)await say(M,'<i>(grinning, already jogging toward the SUV)</i> See you, captain!',2000);
+    else{await say(M,'<i>(he slows down at the curb and looks back, waiting for you to say something. You don\'t.)</i> …See you, captain.',2600);fx({chem:{malik:-1}});S.f.malik_watched=true;}
     S.f.malik_deep=true;S.log.malik3=['warned Malik too late','told Malik to have fun with Vance','watched Malik get in Vance’s car'][i];}
   else if(ms==='hollis'||S.f.hollis_knows_vance){
     await cap('The lot. Malik walks past Theo without slowing down.',2200);
@@ -6074,7 +6075,8 @@ async function y6(){ // after the buzzer
   let i=await choose([{t:'“Get away from my dad.”'},{t:'“Say that to Malik’s mom.”'},{t:'[Walk to the car with Dad]'},{t:'[Stay Silent]',silent:true}],9);i=i<0?3:i;
   S.f.s2e6_end=['dad','malik','walk','silent'][i];S.log.end6=['told Vance to get away from your dad','told Vance to say it to Malik’s mom','walked to the car with Dad and left Vance standing in the snow','stood in the snow and said nothing to Vance'][i];
   cu(V0,{d:1.2,fov:28});
-  await say(V0,['<i>(he raises both hands, still smiling)</i> Ray. Your boy\'s got a mouth. Use it at the hearing. There\'s going to be a hearing.','<i>(the smile slips for exactly one second)</i>','<i>(calling after them)</i> Sectionals start in two weeks, Theo! I hope you\'re eligible!','<i>(he waits. Then he walks away first. He has never walked away first.)</i>'][i],3200);
+  await say(V0,['<i>(he raises both hands, still smiling)</i> Ray. Your boy\'s got a mouth. Use it at the hearing. There\'s going to be a hearing.','<i>(the smile slips for exactly one second)</i>','<i>(calling after them)</i> Sectionals start in two weeks, Theo! I hope you\'re eligible!','<i>(he waits, and when nothing comes, his smile gets wider)</i> Quiet. Okay. Quiet kids are my favorite, Ray. Quiet kids sign.'][i],3200);
+  if(i===3)fx({family:-1,nerves:6});
   await fade(true,1400);cine(false);
 }
 async function yEnd(){music('title',.32);
@@ -7047,7 +7049,7 @@ async function F6(){ // the offer
   let i=await choose([{t:'“Stay. We’re building something.”'},{t:'“Go. Get yours. I mean it.”'},{t:'“Ask who signs the checks.”'},{t:'[Stay Silent]',silent:true}],12);i=i<0?3:i;
   S.f.s3e5_end=['stay','go','who','silent'][i];S.log.end5=['asked Malik to stay','told Malik to go get his','told Malik to ask who signs the checks','had no answer for Malik'][i];
   cu(M,{d:1.2,fov:26});
-  await say(M,['<i>(he flips the folder open, then closed)</i> …"Building something." That\'s a captain line. You practiced that.','<i>(surprised, then hurt, then trying not to be)</i> …Yeah. Okay. Yeah. Thanks, captain.','<i>(he opens the folder. Turns to the last page. Reads the name at the bottom. Goes very still.)</i> …Theo. I know this handwriting. It\'s the same as my shoe card.','<i>(he waits. Then he nods, like silence is an answer too.)</i> I\'ll tell you on the bus.'][i],3200);
+  await say(M,['<i>(he flips the folder open, then closed)</i> …"Building something." That\'s a captain line. You practiced that.','<i>(surprised, then hurt, then trying not to be)</i> …Yeah. Okay. Yeah. Thanks, captain.','<i>(he opens the folder. Turns to the last page. Reads the name at the bottom. Goes very still.)</i> …Theo. I know this handwriting. It\'s the same as my shoe card.','<i>(he waits. Nothing.)</i> …Cool. Okay. I\'ll figure it out myself. Like always.'][i],3200);if(i===3)fx({chem:{malik:-2}});
   await fade(true,1400);cine(false);
 }
 async function FEnd(){music('title',.32);
@@ -7177,7 +7179,7 @@ async function G6(){ // the letter from Indianapolis
   let i=await choose([{t:'“Vacate. Clean slate. Today.”'},{t:'“Appeal. We didn’t do this.”'},{t:'“Make Apex say it out loud. Then decide.”'},{t:'[Stay Silent]',silent:true}],12);i=i<0?3:i;
   S.f.s3e6_end=['vacate','appeal','apex','silent'][i];S.log.end6=['told Hollis to vacate the Holiday Classic','told Hollis to appeal','told Hollis to make Apex own it first','had no answer for Hollis'][i];
   cu(hollis,{d:1.3,fov:28});
-  await say(hollis,['<i>(nods slowly)</i> …That\'s the expensive answer. Usually it\'s the right one. I\'ll tell them you said it first.','<i>(tapping the letter)</i> Months. Under a question mark. Okay. Then we play every game like it counts double.','<i>(something like a smile)</i> You\'ve been in English class. That\'s an Albright answer. I hate how much I like it.','<i>(he folds the letter in half. Then again.)</i> Okay. Think about it. You have until Thursday. So do I.'][i],3200);
+  await say(hollis,['<i>(nods slowly)</i> …That\'s the expensive answer. Usually it\'s the right one. I\'ll tell them you said it first.','<i>(tapping the letter)</i> Months. Under a question mark. Okay. Then we play every game like it counts double.','<i>(something like a smile)</i> You\'ve been in English class. That\'s an Albright answer. I hate how much I like it.','<i>(he folds the letter in half. Then again.)</i> I asked my captain and got the floor tiles. The team votes Thursday. I\'ll tell them you\'re still thinking.'][i],3200);if(i===3)fx({coach:-1});
   await fade(true,1400);cine(false);
 }
 async function GEnd(){music('title',.32);
