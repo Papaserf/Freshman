@@ -621,7 +621,7 @@ const P={
   hands:()=>({hy:-.02,lean:.4,shx:[-.5,-.5],shz:[.1,-.1],el:[-.3,-.3],hpx:[-.2,-.2],kn:[.35,.35],hdx:.2}),
   point:()=>({hy:0,lean:0,shx:[.06,-1.55],shz:[-.12,.05],el:[-.18,-.05],hpx:[0,0],kn:[0,0]}),
   sit:()=>({hy:-.45,lean:-.05,shx:[-.7,-.7],shz:[-.1,.1],el:[-.6,-.6],hpx:[-1.55,-1.55],kn:[1.45,1.45]}),
-  sitbench:()=>({hy:-.44,lean:.25,shx:[-.2,-.2],shz:[-.1,.1],el:[-.9,-.9],hpx:[-1.5,-1.5],kn:[1.5,1.5],hdx:.15}),
+  sitbench:()=>({hy:-.44,lean:.25,shx:[-.2,-.2],shz:[-.1,.1],el:[-.9,-.9],hpx:[-1.5,-1.5],kn:[1.5,1.5]}),
   sitphone:()=>({hy:-.44,lean:.3,shx:[-.45,-.45],shz:[-.18,.18],el:[-1.6,-1.6],hpx:[-1.5,-1.5],kn:[1.5,1.5],hdx:.42}),
   fallen:()=>({hy:-.6,lean:-.2,shx:[-2.4,-2.4],shz:[-.6,.6],el:[-.2,-.2],hpx:[-1.2,-.6],kn:[.4,.8],rx:-1.38})
 };
@@ -644,7 +644,8 @@ function updChar(c,dt){
   let ay=0;if(c.air){c.air.t+=dt;const k=c.air.t/c.air.dur;if(k>=1)c.air=null;else ay=Math.sin(PI*k)*c.air.h;}
   c.hips.position.y=.93*c.k+cur.hy*c.k;c.spine.rotation.x=cur.lean+br;c.root.rotation.x=cur.rx;c.root.position.y=(cur.rx<-.5?.1:0)+ay;
   for(let i=0;i<2;i++){c.sh[i].rotation.x=cur.shx[i];c.sh[i].rotation.z=cur.shz[i];c.el[i].rotation.x=cur.el[i];c.hp[i].rotation.x=cur.hpx[i];c.kn[i].rotation.x=cur.kn[i];(c.wrist||c.hand)[i].rotation.x=cur.hd[i];}
-  c.head.rotation.x=cur.hdx-br*2+(c.talk?Math.sin(c.t*9)*.035:0);
+  cur.hc=lerp(cur.hc||0,(tg.hdx||0)>.01?0:-(cur.lean*.85+.07),f); // keep eyes level: undo the spine's lean unless the pose means to look down
+  c.head.rotation.x=cur.hdx+cur.hc-br*2+(c.talk?Math.sin(c.t*9)*.035:0);
   c.head.rotation.y=c.talk?Math.sin(c.t*2.3)*.05:0;
   let d=c.yaw-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.g.rotation.y+=d*(1-Math.exp(-dt*9));
   if(c.seat&&c.pose!=='sitbench'&&c.pose!=='sit'&&c.pose!=='sitphone'){c.seat=false;if(c.g.parent===scene)c.g.position.y=0;}
