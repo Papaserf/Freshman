@@ -1045,7 +1045,7 @@ function buildDiner(){
 function gymDawn(){const L=LOC.gym;hemi.color.setHex(0x8ea7d6);hemi.groundColor.setHex(0x2a2430);hemi.intensity=.48;key.color.setHex(0xffb98a);key.intensity=.5;key.position.set(16,4,-6);rim.color.setHex(0x6f8fd4);rim.intensity=.55;scene.background=new THREE.Color(0x0e1220);scene.fog=new THREE.Fog(0x0e1220,14,44);setAmb({rain:0,hum:.5});}
 /* ================= game-night infrastructure ================= */
 const jerseyCache={};
-const TEAMS={Cedar:{base:'#1d2b4f',ink:'#e9e4d6',stroke:'#000',name:'CEDAR',sh:0x1d2b4f,wall:0x1d2b4f},Westbury:{base:'#0f4d3a',ink:'#e8c35a',stroke:'#000',name:'WESTBURY',sh:0x0f4d3a,wall:0x0f4d3a},Lakeport:{base:'#3b2a6b',ink:'#f2f2f2',stroke:'#000',name:'LAKEPORT',sh:0x3b2a6b,wall:0x3b2a6b},Hale:{base:'#1a1a1a',ink:'#f08a24',stroke:'#000',name:'HALE',sh:0x1a1a1a,wall:0x1a1a1a},Northeastern:{base:'#7fb8e6',ink:'#ffd400',stroke:'#000',name:'EAGLES',sh:0x7fb8e6,wall:0x2f6fa8},Select:{base:'#0b2a5b',ink:'#ffffff',stroke:'#000',name:'MW SELECT',sh:0x0b2a5b,wall:0x0b2a5b},Elite:{base:'#2a2a2e',ink:'#e85a1a',stroke:'#000',name:'INDY ELITE',sh:0x2a2a2e,wall:0x2a2a2e},Jeff:{base:'#7a1c1c',ink:'#d8c8a0',stroke:'#000',name:'LAF. JEFF',sh:0x7a1c1c,wall:0x5a1414},Apex:{base:'#111111',ink:'#7dff4a',stroke:'#000',name:'APEX ACAD.',sh:0x111111,wall:0x161616}};
+const TEAMS={Cedar:{base:'#1d2b4f',ink:'#e9e4d6',stroke:'#000',name:'CEDAR',sh:0x1d2b4f,wall:0x1d2b4f},Westbury:{base:'#0f4d3a',ink:'#e8c35a',stroke:'#000',name:'WESTBURY',sh:0x0f4d3a,wall:0x0f4d3a},Lakeport:{base:'#3b2a6b',ink:'#f2f2f2',stroke:'#000',name:'LAKEPORT',sh:0x3b2a6b,wall:0x3b2a6b},Hale:{base:'#1a1a1a',ink:'#f08a24',stroke:'#000',name:'HALE',sh:0x1a1a1a,wall:0x1a1a1a},Northeastern:{base:'#7fb8e6',ink:'#ffd400',stroke:'#000',name:'EAGLES',sh:0x7fb8e6,wall:0x2f6fa8},Select:{base:'#0b2a5b',ink:'#ffffff',stroke:'#000',name:'MW SELECT',sh:0x0b2a5b,wall:0x0b2a5b},Elite:{base:'#2a2a2e',ink:'#e85a1a',stroke:'#000',name:'INDY ELITE',sh:0x2a2a2e,wall:0x2a2a2e},Jeff:{base:'#7a1c1c',ink:'#d8c8a0',stroke:'#000',name:'RIVERSIDE',sh:0x7a1c1c,wall:0x5a1414},Apex:{base:'#111111',ink:'#7dff4a',stroke:'#000',name:'APEX ACAD.',sh:0x111111,wall:0x161616}};
 function jerseyTex(num,home,tm){const TM=TEAMS[tm||S.oppName]||TEAMS.Cedar;const k=num+(home?'h':'a'+TM.name);if(jerseyCache[k])return jerseyCache[k];
   const t=ctex(512,256,(x,w,h)=>{const base=home?'#f2f0ea':TM.base,ink=home?'#6e1f2a':TM.ink;x.fillStyle=base;x.fillRect(0,0,w,h);
     x.fillStyle=home?'#6e1f2a':'#c9ced8';x.fillRect(0,0,w,10);x.fillRect(w/2-70,0,140,14);
@@ -7655,6 +7655,76 @@ function scoreFor(i){let k=sceneTrack(SCENES[i]);if(MSC.post){if(k!=='game')k=MS
 {let pre=null;new MutationObserver(()=>{const on=$('#clutchTag').classList.contains('on');if(on&&MSC.want!=='clutch'){pre=MSC.want;music('clutch');}else if(!on&&MSC.want==='clutch'){music(pre||'game');}}).observe($('#clutchTag'),{attributes:true,attributeFilter:['class']});}
 {const _scl=setClock;setClock=function(t,...a){const was=S&&S.box&&S.box.final;const r=_scl(t,...a);
   if(t==='FINAL'&&!was&&S&&S.score){const won=S.score[0]>S.score[1];MSC.post=won?'win':'loss';if(MSC.want==='game'||MSC.want==='clutch'||!MSC.want)music(MSC.post);}return r;};}
+
+/* ================= SCOUTING: every rival has a strength, a weakness, and an answer ================= */
+/* play families: what kind of look each call produces */
+const PCAT={pnr:'screen',lob:'screen',dk:'rim',euro:'rim',bully:'rim',floater:'rim',cr:'rim',hl:'rim',me3:'three',cs:'three',want:'three',benny:'three',stepback:'iso',hesi:'iso',pullup:'iso',fade:'iso',pumpfake:'iso'};
+const PCAT_NAME={screen:'pick-and-rolls',rim:'drives at the rim',three:'catch-and-shoot threes',iso:'one-on-one pull-ups'};
+/* str/wk: play family that's hard/easy against them. adj: what they do after you hit the weakness twice.
+   scr: which screen they run on you (FRESHMAN 2 switching) */
+const PROF={
+  hale:{name:'Bishop Hale',str:'rim',wk:'three',strT:'Size. Their center lives at the rim. Drives get swallowed.',wkT:'Slow to close out on the corners.',
+    adj:{to:{str:'three',wk:'iso'},line:'Hale goes zone. Their coach is waving his arms at the corners. The elbow just opened up.',last:'They went zone after the corner threes. The elbow was open.'}},
+  elite:{name:'Indy Elite',str:'screen',wk:'rim',strT:'Long, quick, switch every screen. Pick-and-rolls get nothing.',wkT:'Nobody over six-six. Nobody protects the rim.',
+    adj:{to:{str:'rim',wk:'three'},line:'Indy Elite packs the paint. Five guys inside the arc. The corners are empty.',last:'They packed the paint after the drives. The corners were empty.'}},
+  westbury:{name:'Westbury',str:'three',wk:'screen',strT:'Long wings. They run shooters off the line.',wkT:'Lazy help. Their bigs don\'t step up on the roll.',
+    adj:{to:{str:'screen',wk:'iso'},line:'Westbury starts blitzing the screen. Two guys on Theo. Somebody is going to be alone.',last:'They blitzed the screens after the rolls. The pull-up was there.'}},
+  cedar:{name:'Cedar',str:'three',wk:'rim',strT:'Disciplined. No fouls, no tells, hard closeouts.',wkT:'Slow feet. Their guards can\'t stay in front.',
+    adj:{to:{str:'rim',wk:'three'},line:'Cedar sags into the paint. They\'d rather you shoot. So shoot.',last:'They sagged into the paint after the drives. Threes were open.'}},
+  apex:{name:'Apex',str:'screen',wk:'iso',strT:'Athletes. They switch everything. Screens go nowhere.',wkT:'Switching leaves a big man on Theo.',
+    adj:{to:{str:'iso',wk:'three'},line:'Apex stops switching and starts trapping. Two on the ball. Find the open man.',last:'They trapped after the isolations. The kick-out was open.'}},
+  jeff:{name:'Riverside Prep',str:'iso',wk:'screen',strT:'Their best defender is on Theo all night. Isolations die.',wkT:'Their center won\'t leave the paint. The roll man is free.',
+    adj:{to:{str:'screen',wk:'rim'},line:'Riverside\'s center comes out to hedge. Hard. The lane behind him is empty.',last:'Their center started hedging the screens. The lane opened.'}},
+  lakeport:{name:'Lakeport',str:'rim',wk:'screen',strT:'Two bigs. The paint is closed.',wkT:'Their bigs are slow to show on the screen.',
+    adj:{to:{str:'screen',wk:'iso'},line:'Lakeport drops its bigs back. They\'re giving up the pull-up.',last:'They dropped their bigs back. The pull-up was free.'}},
+  vigo:{name:'Vigo',str:'screen',wk:'rim',strT:'They switch, they talk, they don\'t miss rotations.',wkT:'Small. Nobody blocks shots.',
+    adj:{to:{str:'rim',wk:'three'},line:'Vigo packs the paint. The arc is wide open.',last:'They packed the paint. The arc was open.'}},
+  lakeshore:{name:'Lakeshore State',str:'three',wk:'screen',strT:'Guards who chase shooters everywhere.',wkT:'Their center is slow on the roll.',scr:{shooter:3,guard:1,driver:1},scrT:'They run screens for shooters. Fight over.',
+    adj:{to:{str:'screen',wk:'three'},line:'Lakeshore starts switching the pick-and-roll. Their guards are sagging. Shoot it.',last:'They switched the pick-and-roll. The threes came open.'}},
+  grandriver:{name:'Grand River State',str:'screen',wk:'three',strT:'Ball pressure. Full-court, all game.',wkT:'They overpursue. Shooters get loose.',scr:{shooter:1,guard:3,driver:1},scrT:'Guard-guard screens. Same size. Switch it.',
+    adj:{to:{str:'three',wk:'screen'},line:'Grand River stops pressing and stays home on the shooters. The middle is soft now.',last:'They stopped pressing and stayed on the shooters. The pick-and-roll was soft.'}},
+  ohiovalley:{name:'Ohio Valley',str:'rim',wk:'three',strT:'Big and physical. They own the glass.',wkT:'Their bigs never come out to the arc.',scr:{shooter:1,guard:1,driver:3},scrT:'Their guards can\'t shoot. Go under the screen.',
+    adj:{to:{str:'three',wk:'screen'},line:'Ohio Valley\'s bigs finally come out to the arc. Now the roll man is behind them.',last:'Their bigs came out to the arc. The roll was open.'}},
+  monroe:{name:'Monroe',str:'screen',wk:'three',strT:'The Barn. Their bigs hedge everything.',wkT:'Their wings help too far off shooters.',scr:{shooter:1,guard:1,driver:2},
+    adj:{to:{str:'three',wk:'screen'},line:'Monroe stays home on the shooters. The hedge is late now.',last:'They stayed home on the shooters. The hedge got late.'}},
+  glt:{name:'Great Lakes Tech',str:'three',wk:'screen',strT:'Disciplined closeouts. Nothing free from deep.',wkT:'Their center can\'t move his feet.',scr:{shooter:2,guard:2,driver:1},
+    adj:{to:{str:'screen',wk:'three'},line:'Great Lakes Tech switches the screen. Their closeouts got lazy.',last:'They switched screens. Their closeouts went soft.'}},
+};
+let OPP=null,OPPST=null; // current rival key + this game's state
+function oppStart(key){key=key&&String(key).toLowerCase();if(!key||!PROF[key]){OPP=null;OPPST=null;return;}
+  if(OPP===key&&OPPST)return;const P=PROF[key];OPP=key;
+  const rem=!!(S.f&&S.f['adj_'+key]); // rivals remember how the last game ended
+  OPPST={str:rem?P.adj.to.str:P.str,wk:rem?P.adj.to.wk:P.wk,adj:rem,hits:0,card:false};}
+function oppKnowsWk(){return !!OPP&&(has('read')||S.f['scout_'+OPP]||S.f['wk_'+OPP]||OPPST.adj);}
+function oppCatMod(k){if(!OPPST)return 0;const c=PCAT[k];if(!c)return 0;return c===OPPST.str?1:c===OPPST.wk?-1:0;}
+async function scoutCard(){if(!OPP||!OPPST||OPPST.card)return;OPPST.card=true;const P=PROF[OPP];
+  const wkLine=OPPST.adj?`They know what you did last time. ${P.adj.last.replace(/^They/,'They')} Expect the same.`:oppKnowsWk()?P.wkT:'<span style="opacity:.55">??? Nobody\'s found it yet. Find it.</span>';
+  const strLine=OPPST.adj?`${PCAT_NAME[OPPST.str].replace(/^./,c=>c.toUpperCase())} are hard now.`:P.strT;
+  const rows=[['STRENGTH',strLine,'#c92a2a'],['WEAKNESS',OPPST.adj?`Try ${PCAT_NAME[OPPST.wk]}.`:wkLine,'#2f9e44']];
+  if(P.scrT&&typeof screenD==='function')rows.push(['THEIR SCREENS',P.scrT,'#1c4f8a']);
+  const card=$('#card');
+  card.innerHTML=`<div style="max-width:640px;margin:auto;background:#fbfbf8;color:#1e1a14;padding:24px 30px;border-radius:6px;border:10px solid #9aa3ad;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:left">
+   <div style="font:600 13px 'Barlow Condensed';letter-spacing:.22em;color:#555;margin-bottom:4px">SCOUTING REPORT</div>
+   <div style="font:400 clamp(30px,5vw,46px)/1 'Anton';color:#1e1a14;margin-bottom:14px">${P.name.toUpperCase()}</div>
+   ${rows.map(r=>`<div style="display:flex;gap:14px;align-items:baseline;margin:10px 0"><b style="flex:0 0 118px;font:700 15px 'Barlow Condensed';letter-spacing:.14em;color:${r[2]}">${r[0]}</b><span style="font:600 clamp(18px,2.4vw,23px)/1.25 'Barlow Condensed';color:#1e1a14">${r[1]}</span></div>`).join('')}
+   <div style="margin-top:14px;font:italic 500 15px 'Barlow Condensed';color:#777">${OPPST.adj?'Rematch.':'They will adjust. You\'ll know it when you see it.'}</div></div>
+   <div style="margin-top:14px;font:600 14px 'Barlow Condensed';letter-spacing:.14em;color:#e8c35a">${tapHint().toUpperCase()} TO CONTINUE ▼</div>`;
+  card.classList.add('on');await waitPress(.6);card.classList.remove('on');}
+/* the menu shows what you know: strength always, weakness once you know it */
+{const _am=adjMark;adjMark=function(offer,calls){const r=_am(offer,calls);if(OPPST)offer.forEach(x=>{const c=PCAT[x.k];if(!c||x._sc)return;x._sc=1;
+    if(c===OPPST.str)x.t+=' <i style="font-weight:600;color:#c92a2a">· their strength</i>';
+    else if(c===OPPST.wk&&oppKnowsWk())x.t+=' <i style="font-weight:600;color:#2b8a3e">· their weakness</i>';});return r;};}
+/* the read sets the odds: strength makes it contested, weakness makes it wide open */
+{const _ab=adjBefore;adjBefore=async function(calls,k){await _ab(calls,k);const m=oppCatMod(k);if(m)ADJ=Math.max(-1,Math.min(2,(ADJ||0)+m));
+    if(m>0&&!calls['_s'+k]){calls['_s'+k]=1;await cap(`${PROF[OPP].name} is ready for it. That\'s what they do best.`,1300);}};}
+{const _aa=adjAfter;adjAfter=async function(calls,k){const m=oppCatMod(k);await _aa(calls,k);if(!OPPST||m>=0||!PCAT[k])return;
+    if(!oppKnowsWk()){S.f['wk_'+OPP]=true;await cap(`Found it: ${PROF[OPP].wkT} Remember that.`,1800);}
+    OPPST.hits++;if(OPPST.hits>=2&&!OPPST.adj){const P=PROF[OPP];OPPST.adj=true;OPPST.str=P.adj.to.str;OPPST.wk=P.adj.to.wk;S.f['adj_'+OPP]=true;sfx('whoosh');await cap('ADJUSTMENT · '+P.adj.line,2600);}};}
+/* who you're playing: FRESHMAN's clutch passes oppKey; any game sets it from the uniforms */
+{const _gm=gameMode;gameMode=function(on,opp){_gm.apply(this,arguments);if(on)oppStart(PROF[String(opp||'').toLowerCase()]?opp:null);else{OPP=null;OPPST=null;}};}
+{const _cl=clutch;clutch=async function(o){if(o&&o.oppKey&&PROF[o.oppKey]){oppStart(o.oppKey);}await scoutCard();return _cl(o);};}
+/* FRESHMAN 2: their screens follow their habits */
+function profKind(){const P=OPP&&PROF[OPP];if(!P||!P.scr)return ['shooter','guard','driver'][(Math.random()*3)|0];const w=P.scr,t=w.shooter+w.guard+w.driver;let r=Math.random()*t;return r<w.shooter?'shooter':r<w.shooter+w.guard?'guard':'driver';}
 
 /* ================= runner, menu, loop ================= */
 const SCENES=[sTitle,s1,s2,s3,s4,s5,s6,s7,s8,sEnd,eTitle,e1,e2,e3,e4,e5,e6,e7,e8,eEnd,e2Title,f1,f2,f3,f4,f5,f6,f7End,null,null,g0,g1,g2,g3,g4,g5,g6,g7End,null,null,h0,h1,h2,h3,h4,h5,h6,h7,h8End,null,i0,i1,i2,i3,i4,i5,i6,i7,i8End,null,horseMode,null,null,null,null,null,null,null,null,null,j0,j1,j2,j3,j4,j5,j6,j7,j8End,null,k0,k1,k2,k3,k4,k5,k6,k7,k8End,null,m0,m1,m2,m3,m4,m5,m6,m7End,null,null,n0,n1,n2,n3,n4,n5,n6,nEnd,null,null,p0,p1,p2,p3,p4,p5,p6,pEnd,null,null,r0,r1,r2,r3,r4,r5,r6,r7,rEnd,null,t0,t1,t2,t3,t4,t5,t6,t7,tEnd,null,w0,w1,w2,w3,w4,w5,w6,wEnd,null,null,y0,y1,y2,y3,y4,y5,y6,yEnd,null,null,z0,z1,z2,z3,z4,z5,z6,zEnd,null,null,A0,A1,A2,A3,A4,A5,A6,AEnd,null,null,B0,B1,B2,B3,B4,B5,B6,BEnd,null,null,C0,C1,C2,C3,C4,C5,C6,CEnd,null,null,D0,D1,D2,D3,D4,D5,D6,DEnd,null,null,E0,E1,E2,E3,E4,E5,E6,EEnd,null,null,F0,F1,F2,F3,F4,F5,F6,FEnd,null,null,G0,G1,G2,G3,G4,G5,G6,GEnd,null,null,H0,H1,H2,H3,H4,H5,H6,HEnd,null,null,I0,I1,I2,I3,I4,I5,I6,IEnd];
