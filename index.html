@@ -78,6 +78,7 @@ body[data-inp=touch] #ch button .k{display:none}body[data-inp=touch] #ch button{
 #ch.read .tm i{background:var(--red)}
 #q{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;display:none;text-align:center;pointer-events:none}
 #q.on{display:block}
+#q .qq{font:700 15px/1 'Barlow Condensed';letter-spacing:.14em;padding:4px 10px;margin:-4px auto 10px;display:inline-block;background:var(--ink);color:#fff;border-left:5px solid #2f9e44}#q .qq.c1{border-color:#e8b923}#q .qq.c2{border-color:#e8590c}#q .qq.c3{border-color:#c92a2a}
 #q .ql{font:400 clamp(26px,4vw,40px)/1 'Anton';letter-spacing:.03em;color:#fff;-webkit-text-stroke:1.5px var(--ink);text-shadow:4px 4px 0 var(--ink);margin-bottom:12px}
 #q .hint{font:700 17px 'Barlow Condensed';color:var(--paper);text-shadow:0 2px 0 #000;margin-top:12px;min-height:20px}
 #q .mv{position:relative;width:34px;height:min(240px,34vh);margin:0 auto;background:rgba(10,10,12,.82);border:4px solid var(--ink);outline:2px solid var(--paper)}
@@ -1620,12 +1621,17 @@ const Q=$('#q');
 // Only clear the prompt that ended. If a new meter opened in the meantime (pump fake → contested shot), leave it alone.
 function qEnd(cls,ms=520){Q.classList.add(cls);const was=Q.innerHTML;setTimeout(()=>{if(Q.innerHTML!==was)return;Q.className='';Q.innerHTML='';},ms);}
 let ICE=false;
+/* shot quality: the read sets the odds, the release cashes them in */
+function shotContest(o){let m=Math.round(o.mod||0);if(/CONTESTED|OVER |STAYED|DESPERATION|HEAVE/i.test(o.label||''))m=Math.max(m,1);return Math.max(-1,Math.min(3,m));}
+function shotWidthQ(cm,wm){const base=.1+S.shoot/100*.12;const i=(ICE?0:step())+(cm<0?-1:cm>=2?1:0)+wm;return base*[1.25,1,.7,.48,.36][Math.max(0,Math.min(4,i+1))];}
+function shotP(tg,cm){const T={pure:[.99,.96,.8,.56,.34],near:[.75,.6,.36,.15,.05],off:[.1,.05,.02,0,0]}[tg][cm+1];const sk2=tg==='off'?0:Math.max(-.06,Math.min(.06,(S.shoot-55)/400));return Math.max(0,Math.min(.99,T+sk2));}
 function shotWidth(mod){const base=.1+S.shoot/100*.12;return base*[1,.7,.48,.36][Math.max(0,Math.min(3,Math.round((ICE?0:step())+(mod||0))))];}
 function qShot0(o={}){return waitable(done=>{
-  const w=shotWidth(o.mod||0),c=.72,hide=o.hide!=null?o.hide:(ICE?false:hidden()),sh=o.shooter;
-  Q.innerHTML=`<div class="ql">${o.label||'SHOOT'}</div><div class="mv"><div class="zone" style="bottom:${(c-w/2)*100}%;height:${w*100}%;opacity:${hide?0:1}"></div><div class="mk" style="bottom:0"></div></div><div class="hint">${o.tut?holdHint()+', release in the gold':hide?'No read. Trust it.':holdHint()}</div>`;
+  const cm=shotContest(o),w=shotWidthQ(cm,o.wmod||0),c=.72,hide=o.hide!=null?o.hide:(ICE?false:hidden()),sh=o.shooter;
+  Q.innerHTML=`<div class="ql">${o.label||'SHOOT'}</div>${o.tut?'':`<div class="qq c${Math.max(0,cm)}">${['WIDE OPEN','OPEN','CONTESTED','HAND IN HIS FACE','FORCED'][cm+1]}</div>`}<div class="mv"><div class="zone" style="bottom:${(c-w/2)*100}%;height:${w*100}%;opacity:${hide?0:1}"></div><div class="mk" style="bottom:0"></div></div><div class="hint">${o.tut?holdHint()+', release in the gold':hide?'No read. Trust it.':holdHint()}</div>`;
   Q.className='on';const mk=Q.querySelector('.mk');let v=0,hold=false,fin=false,idle=0,inZ=false,armed=0;
-  function rel(){if(fin)return;fin=true;const r=Math.abs(v-c)<=w/2?'green':v<c?'early':'late';const zq=Q.querySelector('.zone'),lq=Q.querySelector('.ql');if(zq)zq.style.opacity=1;if(lq)lq.textContent=(r==='green'?'PURE':r==='early'?'SHORT':'LONG');sfx(r==='green'?'good':'bad');qEnd(r==='green'?'ok':'no');done(r);}
+  function rel(){if(fin)return;fin=true;const d=Math.abs(v-c),tg=d<=w/2?'pure':d<=w/2+Math.max(.045,w*.6)?'near':'off';const mk=o.tut?tg==='pure':Math.random()<shotP(tg,cm);const r=mk?'green':v<c?'early':'late';S._lastShot={tg,cm,mk};
+    const zq=Q.querySelector('.zone'),lq=Q.querySelector('.ql');if(zq)zq.style.opacity=1;if(lq)lq.textContent=mk?(tg==='pure'?'PURE':'UGLY · COUNTS'):tg==='pure'?(cm>=1?'GOOD STROKE · CONTESTED':'RIMMED OUT'):(v<c?'SHORT':'LONG');sfx(mk?'good':'bad');qEnd(mk?'ok':'no');done(r);}
   const off=onIn((b,t)=>{if(b!=='A')return;if(t==='down'&&!hold&&!fin&&armed>.15){hold=true;if(sh){sh.snap=20;face(sh,HOOP);sh.pose='gather';const bb=balls.find(x=>x.follow===sh);if(bb)holdBall(bb,sh,'chest');}}else if(t==='up'&&hold)rel();});
   const tk=d=>{armed+=d;if(fin)return;if(hold&&sh&&v>.3&&sh.pose==='gather'){sh.pose='set';const bb=balls.find(x=>x.follow===sh);if(bb)holdBall(bb,sh,'set');}if(hold){v+=d*1.05;const z=Math.abs(v-c)<=w/2;if(z&&!inZ&&hide)sfx('tick');inZ=z;if(v>=1){v=1;rel();}}else{idle+=d;if(idle>7){v=.2;rel();}}mk.style.bottom=(v*100)+'%';};
   tickers.add(tk);return()=>{off();tickers.delete(tk);};
@@ -1668,6 +1674,7 @@ function btnA(){return IN.last==='pad'?'<kbd>A</kbd>':IN.last==='touch'?'<kbd>yo
 function dirKeys(){return IN.last==='pad'?'<kbd>D-pad</kbd> or <kbd>left stick</kbd>':IN.last==='touch'?'the on-screen <kbd>◀</kbd> <kbd>▶</kbd> buttons':'<kbd>←</kbd> <kbd>→</kbd> arrow keys';}
 function upKey(){return IN.last==='pad'?'<kbd>A</kbd> or <kbd>up</kbd>':IN.last==='touch'?'the <kbd>▲</kbd> button':'<kbd>SPACE</kbd> or <kbd>↑</kbd>';}
 const TEACH={
+shotq:()=>`<h3>SHOT QUALITY</h3><ol><li>Every shot now shows how good a look it is: <b>OPEN</b>, <b>CONTESTED</b>, <b>HAND IN HIS FACE</b>.</li><li>A pure release on an open look almost always goes in. A pure release with a hand in your face is close to a coin flip.</li><li>A sloppy release on a wide-open shot still has a chance. Good reads forgive bad timing. Good timing doesn\'t fix bad reads.</li><li>Make the read first. Then make the shot.</li></ol>`,
   shot:()=>`<h3>THE SHOT</h3><div class="demo"><div class="mv"><i></i><b></b></div></div><ol>
     <li>Hold ${btnA()}. Theo dips into his shot and the white marker starts climbing.</li>
     <li>Let go when the marker is in the <b>gold</b>. Too early falls short. Too late goes long.</li>
@@ -1695,7 +1702,7 @@ async function teach(k){if(taught.has(k))return;taught.add(k);const el=$('#teach
   finally{el.classList.remove('on');timeScale=prev;}
   await wait(250);
 }
-async function qShot(o){await teach('shot');return qShot0(o);}
+async function qShot(o){await teach('shot');if(o&&!o.tut&&shotContest(o)>=1)await teach('shotq');return qShot0(o);}
 function shuffleBeats(b){const nNone=b.filter(x=>x.dir==='none').length,n=b.length,out=[];const noneAt=new Set();
   while(noneAt.size<Math.min(nNone,n-1))noneAt.add(1+((Math.random()*(n-1))|0));
   for(let i=0;i<n;i++){let d;if(noneAt.has(i))d='none';else{do{const r=Math.random();d=r<.4?'left':r<.8?'right':'up';}while(i>=2&&out[i-1].dir===d&&out[i-2].dir===d);}
@@ -3742,7 +3749,7 @@ async function h5(){ // vs Bishop Hale (home)
     if(ok){await passTo(ball,theo,tgt,.55,.2);const p=i===0?(S.chem.dante>=1?.72:.5):(S.f.kai_pact?.62:.5);const mk=roll(p);await shootBall(ball,tgt,mk?'make':'front');
       if(mk){us(isThree(tgt.g.position)?3:2,0,1);res='W';}who=i===0?'dante':'kai';}
     else{await passTo(ball,theo,tgt,.45,.1);await fly(ball,V(HOOP.x+3,.12,3),.6,.4);who='tov';}}
-  else if(i===2){camRim();const r=await qShot({mod:S.nerves>60?1:0,shooter:theo,label:'GAME WINNER'});camSide();await shootBall(ball,theo,r==='green'?'make':r==='early'?'front':'back');if(r==='green'){us(2,2);res='W';}who='self';}
+  else if(i===2){camRim();const r=await qShot({wmod:S.nerves>60?1:0,shooter:theo,label:'GAME WINNER'});camSide();await shootBall(ball,theo,r==='green'?'make':r==='early'?'front':'back');if(r==='green'){us(2,2);res='W';}who='self';}
   else{theo.pose='catch';hold(ball,theo,'chest');await cap('Theo freezes. The horn beats him to it.',2000);who='froze';}
   setClock('FINAL');sfx('horn');
   if(res==='W'){cheer(2);for(const c of[theo,kai,lou,dante])c.pose='up';}else groan();
@@ -4892,7 +4899,7 @@ async function n2(){ // FLASHBACK: June, Northeastern camp
   cu(EX.morris,{d:1.3,fov:28});await say(EX.morris,"Reyes. Halston Heights. I watched the regional tape. Hollis sent it. With footnotes.");
   await say(EX.morris,'Top of the key. Ten shots. Don\'t look at me while you shoot, I\'m not interesting.');
   let made=0;
-  for(let k=0;k<2;k++){at(theo,'top','ready');hold(ball,theo);camRim();const r=await qShot({mod:1,shooter:theo,label:k?'SHOT TEN':'SHOT ONE'});await shootBall(ball,theo,r==='green'?'make':r==='early'?'front':'back');if(r==='green')made++;await wait(300);}
+  for(let k=0;k<2;k++){at(theo,'top','ready');hold(ball,theo);camRim();const r=await qShot({wmod:1,shooter:theo,label:k?'SHOT TEN':'SHOT ONE'});await shootBall(ball,theo,r==='green'?'make':r==='early'?'front':'back');if(r==='green')made++;await wait(300);}
   S.f.purdue_shots=made;
   cu(EX.morris,{d:1.3,fov:28});await say(EX.morris,made===2?'<i>(writes something, underlines it)</i> Huh.':made===1?'<i>(writes something)</i> Okay.':'<i>(writes something short)</i>',1800);
   await say(EX.morris,"Who do you play for in the summer, son? AAU?");
@@ -5323,7 +5330,7 @@ async function clutch(o){ensureBox();skInit();ADJ=0;o._calls={};await teach('clu
   setClock('FINAL');sfx('horn');
   return S.score[0]>S.score[1];}
 function COURT_FT(){put(theo,-8.7,0,0,'ready');face(theo,V(-13.3,0,0),true);hold(ball,theo,'hold');shot(V(-5.4,1.7,1.0),V(-12.6,2.6,0),{fov:44});}
-async function ftQTE(){return qShot({mod:1,shooter:theo,label:'SUDDEN DEATH'});}
+async function ftQTE(){return qShot({wmod:1,shooter:theo,label:'SUDDEN DEATH'});}
 
 /* ================= SEASON SYSTEMS: record, standings, role, Northeastern, relationships ================= */
 function season(){
@@ -6166,7 +6173,7 @@ async function z3(){ // driveway, night: Dad's last lesson
   await say(dad,v==='out'?'You can\'t play Saturday. I know. I\'m going to show you anyway. Because there\'s a next year, and the year after that, and I\'m not going to miss teaching you this twice.':'Sectional final. Last thirty seconds. Everybody in that gym is going to be breathing for you. Don\'t let them.');
   await say(dad,"Breathe out through your nose. Long. Let your shoulders drop. Your hands already know. Your head is the only thing that doesn't.");
   hideAll();at(theo,'top','ready');hold(ball,theo);put(dad,HOOP.x+3,1.5,-PI/2,'cross');camRim();
-  S.nerves=clamp(S.nerves+25,0,100);const r=await qShot({mod:1,shooter:theo,label:'BREATHE OUT'});camSide();await shootBall(ball,theo,r==='green'?'make':r==='early'?'front':'back');S.nerves=clamp(S.nerves-25,0,100);
+  S.nerves=clamp(S.nerves+25,0,100);const r=await qShot({wmod:1,shooter:theo,label:'BREATHE OUT'});camSide();await shootBall(ball,theo,r==='green'?'make':r==='early'?'front':'back');S.nerves=clamp(S.nerves-25,0,100);
   cu(dad,{d:1.2,fov:28});await say(dad,r==='green'?'<i>(he nods, goes inside, and you hear him laugh in the kitchen)</i>':'Again. Out through the nose. You were holding it. I could see you holding it.',2800);
   await fade(true,600);await learn('ice');
 }
@@ -6649,7 +6656,7 @@ async function C4(){ // official visit
   await say(Mo,pu>=4?'Coach wanted to be here himself. He\'s in a recruit\'s living room in Chicago. He asked me to say: we\'re not here to sell you. We\'re here to see if you\'ll have us.':pu>=3?'We\'ve watched you for two years. I want to watch you here. In this building. Then we talk.':'I\'ll be honest with you, Theo. The staff is split. I\'m not. I asked for this visit. Show them why.');
   if(S.f.essay_score>=6&&S.f.s3e1_end==='sign')await say(Mo,'Also. Somebody sent the staff your essay. I\'m not supposed to say it moved anyone. It moved a few people.');
   hideAll();at(theo,'top','ready');hold(ball,theo);let made=0;
-  for(let k=0;k<3;k++){camRim();const r=await qShot({mod:k,shooter:theo,label:['ELBOW','TOP OF THE KEY','DEEP'][k]});camSide();await shootBall(ball,theo,r==='green'?'make':r==='early'?'front':'back');if(r==='green')made++;hold(ball,theo);}
+  for(let k=0;k<3;k++){camRim();const r=await qShot({wmod:k,shooter:theo,label:['ELBOW','TOP OF THE KEY','DEEP'][k]});camSide();await shootBall(ball,theo,r==='green'?'make':r==='early'?'front':'back');if(r==='green')made++;hold(ball,theo);}
   S.purdue=clamp(S.purdue+made*.3,0,5);const offer=S.purdue>=3.2;S.f.purdue_offer=offer;
   hideAll();put(Mo,-5.2,-1.2,PI*.25,'idle');put(theo,-6.4,.2,-PI*.7,'idle');put(dad,-4.6,1.4,-PI*.4,'idle');face(Mo,theo.g.position,true);face(theo,Mo.g.position,true);
   cu(Mo,{d:1.3,fov:28});
